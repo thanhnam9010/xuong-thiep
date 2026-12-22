@@ -84,7 +84,7 @@ button,label.chk,.thumbs button,select,input[type=file]+label{touch-action:manip
  .stage{padding:10px;border-radius:16px}
  #card{max-height:none;border-radius:6px}
  .stage .row{margin-top:12px;gap:8px}
- .stage #save,.stage #share{display:none}
+ .stage #save,.stage #share,.stage #link{display:none}
  .stage .row button{flex:1 1 auto;min-height:44px;padding:0 14px;font-size:15px}
  section{padding:16px 0}
  h2{font-size:17px;margin-bottom:10px}
@@ -111,6 +111,34 @@ button,label.chk,.thumbs button,select,input[type=file]+label{touch-action:manip
 }
 @media(max-width:640px) and (prefers-reduced-motion:no-preference){.thumbs,#occ{scroll-behavior:smooth}}
 
+/* ---------- người nhận mở thiệp từ link ---------- */
+.view{position:fixed;inset:0;z-index:50;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:max(20px,env(safe-area-inset-top,0px)) 14px max(20px,env(safe-area-inset-bottom,0px));background:radial-gradient(ellipse at 50% 30%,#4a0d24 0%,#1d0715 55%,#0b0309 100%);color:#fff4f0}
+.view[hidden]{display:none}
+body.viewing>header,body.viewing>main,body.viewing .mbar,body.viewing .peek{display:none!important}
+body.viewing{padding-bottom:0}
+.vgot{margin:0;font:600 clamp(18px,4.6vw,24px)/1.3 Lora,Georgia,serif;text-align:center;letter-spacing:.01em}
+.env{perspective:900px}
+.envbtn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;width:min(84vw,380px);aspect-ratio:3/2;min-height:0;padding:0 18px 20px;border:0;border-radius:14px;background:linear-gradient(170deg,#f8e8cf,#e8c99c);color:#5a2414;box-shadow:0 24px 60px rgba(0,0,0,.55);cursor:pointer;font:500 15px Lora,Georgia,serif;transform-style:preserve-3d}
+.envbtn::before{content:"";position:absolute;left:0;right:0;top:0;height:58%;border-radius:14px 14px 0 0;background:linear-gradient(#eccb9b,#d9ab73);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;transition:transform .55s ease-in;z-index:1}
+.envbtn .seal{position:absolute;left:50%;top:58%;z-index:2;display:grid;place-items:center;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e04a63,#8c0b1f 70%);box-shadow:0 4px 12px rgba(80,0,15,.5);font-size:24px;transition:opacity .3s}
+.envbtn b{font:700 19px Lora,Georgia,serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.envbtn:focus-visible{outline:3px solid #ffd27a;outline-offset:4px}
+.env.open .envbtn::before{transform:rotateX(180deg)}
+.env.open .seal{opacity:0}
+.vcard{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
+.vcard[hidden]{display:none}
+.view #card{width:auto;height:auto;max-width:min(94vw,600px);max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px);border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.vcard .row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0}
+.vcard .row button{min-height:48px;padding:0 20px;font-size:16px}
+.vcard #vmake{background:transparent;color:#fff4f0;border:1.5px solid rgba(255,240,235,.55)}
+.vcard #msgline{position:static;min-height:1.2em;color:#ffe3d6;background:none;box-shadow:none;padding:0}
+@media(prefers-reduced-motion:no-preference){
+ .env:not(.open) .envbtn{animation:wig 2.6s ease-in-out infinite}
+ .vcard.pop{animation:pop .6s cubic-bezier(.2,.9,.3,1.2)}
+}
+@keyframes wig{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-2.5deg)}90%{transform:rotate(2.5deg)}95%{transform:rotate(-1.5deg)}}
+@keyframes pop{from{opacity:0;transform:scale(.85) translateY(30px)}to{opacity:1;transform:none}}
+
 </style>
 </head>
 <body>
@@ -125,6 +153,7 @@ button,label.chk,.thumbs button,select,input[type=file]+label{touch-action:manip
 <canvas id="card" width="1080" height="1350" aria-label="Xem trước thiệp" data-ia="cardaria"></canvas>
 <div class="row">
 <button class="main" id="save" type="button" data-i="save">Tải thiệp (PNG)</button>
+<button id="link" type="button" data-i="link">Gửi link thiệp</button>
 <button id="copy" type="button" data-i="copy">Sao chép lời chúc</button>
 <button id="share" type="button" hidden data-i="share">Chia sẻ thiệp</button>
 <button id="install" type="button" hidden data-i="install">Cài ứng dụng</button>
@@ -188,12 +217,21 @@ button,label.chk,.thumbs button,select,input[type=file]+label{touch-action:manip
 </section>
 </div>
 </main>
-<nav class="mbar" id="mbar" aria-label="Lưu thiệp" data-ia="mbar"><button class="main" type="button" id="msave" data-i="save">Tải thiệp (PNG)</button><button type="button" id="mshare" hidden data-i="share">Chia sẻ thiệp</button></nav>
+<nav class="mbar" id="mbar" aria-label="Lưu thiệp" data-ia="mbar"><button class="main" type="button" id="msave" data-i="msave">Tải ảnh</button><button type="button" id="mlink" data-i="mlink">Gửi link</button><button type="button" id="mshare" hidden data-i="mshare">Chia sẻ</button></nav>
 <button type="button" class="peek" id="peek" aria-label="Xem thiệp" data-ia="peek"><canvas width="216" height="270"></canvas></button>
+
+<div class="view" id="view" hidden>
+<p class="vgot" data-i="vgot">Bạn nhận được một tấm thiệp</p>
+<div class="env" id="env"><button type="button" class="envbtn" id="envopen"><span class="seal" aria-hidden="true">💌</span><b id="envfrom"></b><span data-i="vtap">Chạm để mở thiệp</span></button></div>
+<div class="vcard" id="vcard" hidden>
+<div class="row"><button class="main" type="button" id="vsave" data-i="save">Tải thiệp (PNG)</button><button type="button" id="vmake" data-i="vmake">Tạo thiệp của bạn</button></div>
+</div>
+</div>
 
 <dialog id="dlg">
 <img id="dlgimg" alt="Thiệp đã tạo" data-ia="dlgalt">
-<p style="margin:0 0 12px" data-i="dlgtip">Nhấn giữ ảnh (điện thoại) hoặc nhấp chuột phải → “Lưu ảnh” để tải thiệp về.</p>
+<input id="dlglink" type="text" readonly hidden style="width:100%;margin:0 0 10px">
+<p style="margin:0 0 12px" id="dlgtip" data-i="dlgtip">Nhấn giữ ảnh (điện thoại) hoặc nhấp chuột phải → “Lưu ảnh” để tải thiệp về.</p>
 <button class="main" type="button" id="dlgclose" data-i="close">Đóng</button>
 </dialog>
 
@@ -2229,7 +2267,7 @@ en:{html:'en',aiLang:'tiếng Anh (English)',greet:n=>'Dear '+n+',',file:'card',
   r0:'Family',r1:'Grandparents',r2:'Parents',r3:'Partner',r4:'Friends',r5:'Colleagues',r6:'Boss',r7:'Customers',r8:'Teachers',t0:'Warm',t1:'Formal',t2:'Funny',t3:'Romantic',t4:'Short',t5:'Poem',
   decor:'Decoration',ffont:'Title font',fauto:'Design default',fphoto:'Photo on card (optional)',nophoto:'Remove photo',pick:'Choose photo',peek:'View card',mbar:'Save card',privacy:'Your photo stays on this device: it is never uploaded, and location data (EXIF) is removed.',
   dlgalt:'Your card',dlgtip:'Press and hold the image (phone) or right-click → “Save image” to download the card.',close:'Close',cardaria:'Card preview',tplN:'Design',
-  badimg:'This image could not be read, try a JPG or PNG photo.',big:'The photo is too large (max 20 MB).',type:'Only JPG, PNG, WebP or GIF photos are supported.',dims:'The photo dimensions are too large.',copied:'Message copied.',nocopy:'Your browser blocked copying, select and copy the text in the Message box.',installed:'App installed.',noplug:'The Filesystem or Share plugin is missing in the app.',sharefail:'Could not share, please try again.',sharefail2:'Could not share, try the Download button.',saved:'Saved ',declined:'You cancelled saving.',busy:'A save dialog is already open, wait a moment and try again.',downloaded:'Downloaded ',aiwriting:'AI is writing…',aidone:'Here is a new message, feel free to edit it.',aibusy:'AI is busy, try again in a few minutes.',ainot:'AI is not allowed yet.',stopped:'Stopped.',aifail:'Could not write it, please try again.',cardof:'Card: '},
+  badimg:'This image could not be read, try a JPG or PNG photo.',big:'The photo is too large (max 20 MB).',type:'Only JPG, PNG, WebP or GIF photos are supported.',dims:'The photo dimensions are too large.',copied:'Message copied.',nocopy:'Your browser blocked copying, select and copy the text in the Message box.',installed:'App installed.',noplug:'The Filesystem or Share plugin is missing in the app.',sharefail:'Could not share, please try again.',sharefail2:'Could not share, try the Download button.',link:"Send card link",msave:"Save image",mlink:"Send link",mshare:"Share",linktext:"I made you a greeting card, tap to open it:",linkcopied:"Card link copied. Paste it into a message to send.",linknophoto:" Your photo is not included in the link.",linkfail:"Could not create the link, please try again.",linkmanual:"Copy the link below and send it:",vgot:"You received a greeting card",vfrom:"From",vtap:"Tap to open",vmake:"Make your own card",saved:'Saved ',declined:'You cancelled saving.',busy:'A save dialog is already open, wait a moment and try again.',downloaded:'Downloaded ',aiwriting:'AI is writing…',aidone:'Here is a new message, feel free to edit it.',aibusy:'AI is busy, try again in a few minutes.',ainot:'AI is not allowed yet.',stopped:'Stopped.',aifail:'Could not write it, please try again.',cardof:'Card: '},
  occ:{xmas:{n:'Christmas',t:['Merry Christmas','Season’s Greetings','Joy to the World','Warm Christmas Wishes','Peace & Joy','Have a Holly Jolly Christmas'],m:['Wishing you a peaceful Christmas full of warmth, laughter and the people you love.','May the magic of Christmas fill your home with joy and your heart with peace.','Merry Christmas! May this season bring you rest, happiness and sweet surprises.','Sending you love and cozy wishes for a wonderful Christmas and a bright new year.']},
   ny:{n:'New Year',t:['Happy New Year '+Y,'Cheers to '+Y,'New Year, New Joy','Hello '+Y+'!','Wishing You a Bright Year'],m:['Happy New Year! Wishing you health, happiness and success in every step of '+Y+'.','May the new year bring you fresh starts, big dreams and many reasons to smile.','Cheers to a year of good health, great adventures and wonderful moments together.','Wishing you twelve months of joy, fifty-two weeks of fun and every day full of luck.']},
   tet:{n:'Lunar New Year',t:['Happy Lunar New Year '+Y,'Prosperity & Peace','Spring Blessings','Wishing You Fortune','Good Luck & Good Health'],m:['Happy Lunar New Year! Wishing you good health, prosperity and a home full of joy.','May the new spring bring you peace, luck and success in everything you do.','Wishing your family a reunion full of laughter and a year of abundance.','May fortune smile on you all year long. Happy Lunar New Year!']},
@@ -2244,7 +2282,7 @@ zh:{html:'zh-CN',aiLang:'tiếng Trung giản thể (简体中文)',greet:n=>'�
   r0:'家人',r1:'祖父母',r2:'父母',r3:'恋人',r4:'朋友',r5:'同事',r6:'上司',r7:'客户',r8:'老师',t0:'温暖',t1:'正式',t2:'幽默',t3:'浪漫',t4:'简短',t5:'诗歌',
   decor:'装饰',ffont:'标题字体',fauto:'模板默认',fphoto:'贺卡照片（可选）',nophoto:'移除照片',pick:'选择照片',peek:'查看贺卡',mbar:'保存贺卡',privacy:'照片只在本设备处理，不会上传，位置信息 (EXIF) 会被删除。',
   dlgalt:'你的贺卡',dlgtip:'长按图片（手机）或右键 →“图片另存为”下载贺卡。',close:'关闭',cardaria:'贺卡预览',tplN:'模板',
-  badimg:'无法读取这张图片，请换 JPG 或 PNG。',big:'照片太大（最大 20 MB）。',type:'只支持 JPG、PNG、WebP 或 GIF 照片。',dims:'照片尺寸太大。',copied:'已复制祝福语。',nocopy:'浏览器不允许复制，请在祝福语框中手动复制。',installed:'应用已安装。',noplug:'应用缺少 Filesystem 或 Share 插件。',sharefail:'分享失败，请重试。',sharefail2:'分享失败，请改用下载按钮。',saved:'已保存 ',declined:'你取消了保存。',busy:'已有保存窗口，请稍后再试。',downloaded:'已下载 ',aiwriting:'AI 正在写…',aidone:'新的祝福语已生成，可以再修改。',aibusy:'AI 正忙，请几分钟后再试。',ainot:'尚未获准使用 AI。',stopped:'已停止。',aifail:'没有写成，请重试。',cardof:'贺卡：'},
+  badimg:'无法读取这张图片，请换 JPG 或 PNG。',big:'照片太大（最大 20 MB）。',type:'只支持 JPG、PNG、WebP 或 GIF 照片。',dims:'照片尺寸太大。',copied:'已复制祝福语。',nocopy:'浏览器不允许复制，请在祝福语框中手动复制。',installed:'应用已安装。',noplug:'应用缺少 Filesystem 或 Share 插件。',sharefail:'分享失败，请重试。',sharefail2:'分享失败，请改用下载按钮。',link:"发送贺卡链接",msave:"保存图片",mlink:"发送链接",mshare:"分享",linktext:"我给你做了一张贺卡，点开看看：",linkcopied:"已复制贺卡链接，粘贴到消息里发送吧。",linknophoto:" 链接不包含你的照片。",linkfail:"链接生成失败，请重试。",linkmanual:"复制下面的链接发给对方：",vgot:"你收到了一张贺卡",vfrom:"来自",vtap:"点击打开",vmake:"我也做一张",saved:'已保存 ',declined:'你取消了保存。',busy:'已有保存窗口，请稍后再试。',downloaded:'已下载 ',aiwriting:'AI 正在写…',aidone:'新的祝福语已生成，可以再修改。',aibusy:'AI 正忙，请几分钟后再试。',ainot:'尚未获准使用 AI。',stopped:'已停止。',aifail:'没有写成，请重试。',cardof:'贺卡：'},
  occ:{xmas:{n:'圣诞节',t:['圣诞快乐','平安夜快乐','温馨圣诞','圣诞祝福','愿你平安喜乐'],m:['祝你圣诞快乐，温暖相伴，笑声不断！','愿圣诞的美好带给你满满的幸福与平安。','圣诞快乐！愿这个冬天温柔待你，惊喜常在。','送上最温暖的祝福，祝圣诞愉快，新年更好。']},
   ny:{n:'新年',t:['新年快乐','你好，'+Y,'元旦快乐','新年新气象','万事如意'],m:['新年快乐！祝你在'+Y+'年身体健康，事事顺心。','愿新的一年带来新的开始、新的希望和满满的好运。','祝你新年快乐，平安喜乐，梦想成真。','新的一年，愿你笑口常开，好事成双。']},
   tet:{n:'春节',t:['春节快乐','恭喜发财','万事如意','新春大吉','阖家幸福'],m:['恭贺新春！祝你身体健康，财源广进，阖家欢乐。','新春快乐，愿你一年平安顺遂，福气满满。','祝全家团圆美满，新的一年红红火火。','愿好运常伴，新春大吉，万事如意！']},
@@ -2259,7 +2297,7 @@ ja:{html:'ja',aiLang:'tiếng Nhật (日本語)',greet:n=>n+'へ',file:'card',s
   r0:'家族',r1:'祖父母',r2:'両親',r3:'恋人',r4:'友だち',r5:'同僚',r6:'上司',r7:'お客様',r8:'先生',t0:'あたたかい',t1:'丁寧',t2:'ユーモア',t3:'ロマンチック',t4:'短く',t5:'詩',
   decor:'デコレーション',ffont:'タイトルのフォント',fauto:'デザインのまま',fphoto:'カードの写真（任意）',nophoto:'写真を外す',pick:'写真を選ぶ',peek:'カードを見る',mbar:'カードを保存',privacy:'写真はこの端末の中だけで処理され、アップロードされません。位置情報 (EXIF) は削除されます。',
   dlgalt:'作成したカード',dlgtip:'画像を長押し（スマホ）または右クリック →「画像を保存」でダウンロードできます。',close:'閉じる',cardaria:'カードのプレビュー',tplN:'デザイン',
-  badimg:'この画像は読み込めません。JPG か PNG をお試しください。',big:'写真が大きすぎます（最大 20 MB）。',type:'JPG、PNG、WebP、GIF の写真のみ使えます。',dims:'写真のサイズが大きすぎます。',copied:'メッセージをコピーしました。',nocopy:'ブラウザがコピーを許可していません。メッセージ欄から手動でコピーしてください。',installed:'アプリをインストールしました。',noplug:'アプリに Filesystem または Share プラグインがありません。',sharefail:'共有できませんでした。もう一度お試しください。',sharefail2:'共有できませんでした。ダウンロードボタンをお使いください。',saved:'保存しました：',declined:'保存をキャンセルしました。',busy:'保存ダイアログが開いています。少し待ってからお試しください。',downloaded:'ダウンロードしました：',aiwriting:'AI が書いています…',aidone:'新しいメッセージができました。自由に直してください。',aibusy:'AI が混み合っています。数分後にお試しください。',ainot:'AI の利用がまだ許可されていません。',stopped:'停止しました。',aifail:'うまく書けませんでした。もう一度お試しください。',cardof:'カード：'},
+  badimg:'この画像は読み込めません。JPG か PNG をお試しください。',big:'写真が大きすぎます（最大 20 MB）。',type:'JPG、PNG、WebP、GIF の写真のみ使えます。',dims:'写真のサイズが大きすぎます。',copied:'メッセージをコピーしました。',nocopy:'ブラウザがコピーを許可していません。メッセージ欄から手動でコピーしてください。',installed:'アプリをインストールしました。',noplug:'アプリに Filesystem または Share プラグインがありません。',sharefail:'共有できませんでした。もう一度お試しください。',sharefail2:'共有できませんでした。ダウンロードボタンをお使いください。',link:"カードのリンクを送る",msave:"画像を保存",mlink:"リンク送信",mshare:"共有",linktext:"カードを作りました。タップして開いてね：",linkcopied:"リンクをコピーしました。メッセージに貼り付けて送ってください。",linknophoto:" 写真はリンクに含まれません。",linkfail:"リンクを作成できませんでした。もう一度お試しください。",linkmanual:"下のリンクをコピーして送ってください：",vgot:"カードが届きました",vfrom:"From",vtap:"タップして開く",vmake:"自分もカードを作る",saved:'保存しました：',declined:'保存をキャンセルしました。',busy:'保存ダイアログが開いています。少し待ってからお試しください。',downloaded:'ダウンロードしました：',aiwriting:'AI が書いています…',aidone:'新しいメッセージができました。自由に直してください。',aibusy:'AI が混み合っています。数分後にお試しください。',ainot:'AI の利用がまだ許可されていません。',stopped:'停止しました。',aifail:'うまく書けませんでした。もう一度お試しください。',cardof:'カード：'},
  occ:{xmas:{n:'クリスマス',t:['メリークリスマス','素敵なクリスマスを','聖夜に祝福を','あたたかいクリスマス','Merry Christmas'],m:['あたたかな笑顔に包まれた、素敵なクリスマスになりますように。','クリスマスの魔法が、あなたの毎日を幸せで満たしますように。','メリークリスマス！ ゆっくり休んで、うれしい驚きがたくさんありますように。','心をこめて。素敵なクリスマスと、輝く新年を。']},
   ny:{n:'新年',t:['あけましておめでとう','Happy New Year '+Y,'謹賀新年','新しい一年に乾杯','よいお年を'],m:['あけましておめでとうございます。'+Y+'年も健康で幸せな一年になりますように。','新しい年が、新しい始まりと笑顔にあふれますように。','今年もどうぞよろしくお願いします。素敵な一年を！','健康と幸運に恵まれた一年になりますように。']},
   tet:{n:'旧正月',t:['旧正月おめでとう','福が来ますように','新春のお祝い','商売繁盛','家内安全'],m:['旧正月おめでとうございます。健康と繁栄に恵まれますように。','新しい春が、平和と幸運を運んできますように。','ご家族そろって、笑顔あふれる一年になりますように。','一年中、福があなたに微笑みますように。']},
@@ -2274,7 +2312,7 @@ ko:{html:'ko',aiLang:'tiếng Hàn (한국어)',greet:n=>n+'께,',file:'card',sa
   r0:'가족',r1:'조부모',r2:'부모님',r3:'연인',r4:'친구',r5:'동료',r6:'상사',r7:'고객',r8:'선생님',t0:'따뜻하게',t1:'정중하게',t2:'유머러스하게',t3:'로맨틱하게',t4:'짧게',t5:'시',
   decor:'꾸미기',ffont:'제목 글꼴',fauto:'디자인 기본',fphoto:'카드 사진 (선택)',nophoto:'사진 빼기',pick:'사진 선택',peek:'카드 보기',mbar:'카드 저장',privacy:'사진은 이 기기에서만 처리되며 업로드되지 않습니다. 위치 정보(EXIF)는 삭제됩니다.',
   dlgalt:'만든 카드',dlgtip:'이미지를 길게 누르거나(휴대폰) 마우스 오른쪽 → “이미지 저장”으로 내려받으세요.',close:'닫기',cardaria:'카드 미리보기',tplN:'디자인',
-  badimg:'이 이미지를 읽을 수 없습니다. JPG나 PNG로 시도해 보세요.',big:'사진이 너무 큽니다 (최대 20 MB).',type:'JPG, PNG, WebP, GIF 사진만 지원합니다.',dims:'사진 크기가 너무 큽니다.',copied:'메시지를 복사했습니다.',nocopy:'브라우저가 복사를 막았습니다. 메시지 칸에서 직접 복사하세요.',installed:'앱이 설치되었습니다.',noplug:'앱에 Filesystem 또는 Share 플러그인이 없습니다.',sharefail:'공유하지 못했습니다. 다시 시도하세요.',sharefail2:'공유하지 못했습니다. 다운로드 버튼을 이용하세요.',saved:'저장됨: ',declined:'저장을 취소했습니다.',busy:'저장 창이 이미 열려 있습니다. 잠시 후 다시 시도하세요.',downloaded:'다운로드됨: ',aiwriting:'AI가 쓰는 중…',aidone:'새 메시지가 생겼습니다. 자유롭게 고치세요.',aibusy:'AI가 바쁩니다. 몇 분 뒤 다시 시도하세요.',ainot:'아직 AI 사용 권한이 없습니다.',stopped:'중지했습니다.',aifail:'쓰지 못했습니다. 다시 시도하세요.',cardof:'카드: '},
+  badimg:'이 이미지를 읽을 수 없습니다. JPG나 PNG로 시도해 보세요.',big:'사진이 너무 큽니다 (최대 20 MB).',type:'JPG, PNG, WebP, GIF 사진만 지원합니다.',dims:'사진 크기가 너무 큽니다.',copied:'메시지를 복사했습니다.',nocopy:'브라우저가 복사를 막았습니다. 메시지 칸에서 직접 복사하세요.',installed:'앱이 설치되었습니다.',noplug:'앱에 Filesystem 또는 Share 플러그인이 없습니다.',sharefail:'공유하지 못했습니다. 다시 시도하세요.',sharefail2:'공유하지 못했습니다. 다운로드 버튼을 이용하세요.',link:"카드 링크 보내기",msave:"이미지 저장",mlink:"링크 보내기",mshare:"공유",linktext:"카드를 만들었어요. 눌러서 열어 보세요:",linkcopied:"카드 링크를 복사했어요. 메시지에 붙여 넣어 보내세요.",linknophoto:" 사진은 링크에 포함되지 않아요.",linkfail:"링크를 만들지 못했어요. 다시 시도해 주세요.",linkmanual:"아래 링크를 복사해서 보내세요:",vgot:"카드가 도착했어요",vfrom:"보낸 사람:",vtap:"눌러서 열기",vmake:"나도 카드 만들기",saved:'저장됨: ',declined:'저장을 취소했습니다.',busy:'저장 창이 이미 열려 있습니다. 잠시 후 다시 시도하세요.',downloaded:'다운로드됨: ',aiwriting:'AI가 쓰는 중…',aidone:'새 메시지가 생겼습니다. 자유롭게 고치세요.',aibusy:'AI가 바쁩니다. 몇 분 뒤 다시 시도하세요.',ainot:'아직 AI 사용 권한이 없습니다.',stopped:'중지했습니다.',aifail:'쓰지 못했습니다. 다시 시도하세요.',cardof:'카드: '},
  occ:{xmas:{n:'크리스마스',t:['메리 크리스마스','즐거운 성탄절','따뜻한 크리스마스','성탄 축복','기쁨 가득한 성탄'],m:['따뜻한 웃음과 사랑으로 가득한 크리스마스 보내세요.','크리스마스의 마법이 당신의 집에 기쁨을 가득 채우길 바랍니다.','메리 크리스마스! 푹 쉬고 행복한 선물 같은 날 되세요.','사랑을 담아, 멋진 크리스마스와 빛나는 새해를 기원합니다.']},
   ny:{n:'새해',t:['새해 복 많이 받으세요','Happy New Year '+Y,'안녕, '+Y,'희망찬 새해','새해 축하해요'],m:['새해 복 많이 받으세요! '+Y+'년 건강하고 행복한 한 해 되세요.','새해에는 새로운 시작과 웃을 일이 가득하길 바랍니다.','건강과 행운이 늘 함께하는 한 해 되세요.','올해도 잘 부탁드립니다. 멋진 한 해 보내세요!']},
   tet:{n:'설날',t:['설날 복 많이 받으세요','부자 되세요','만사형통','새봄의 축복','가족 모두 행복하게'],m:['새해 복 많이 받으세요! 건강하고 번창하는 한 해 되세요.','새봄이 평안과 행운을 가져다주길 바랍니다.','가족 모두 웃음 가득한 한 해 되세요.','일 년 내내 행운이 함께하길 바랍니다.']},
@@ -2289,7 +2327,7 @@ fr:{html:'fr',aiLang:'tiếng Pháp (Français)',greet:n=>'Pour '+n+',',file:'ca
   r0:'Famille',r1:'Grands-parents',r2:'Parents',r3:'Amoureux',r4:'Amis',r5:'Collègues',r6:'Patron',r7:'Clients',r8:'Enseignants',t0:'Chaleureux',t1:'Formel',t2:'Drôle',t3:'Romantique',t4:'Court',t5:'Poème',
   decor:'Décoration',ffont:'Police du titre',fauto:'Celle du modèle',fphoto:'Photo sur la carte (facultatif)',nophoto:'Retirer la photo',pick:'Choisir une photo',peek:'Voir la carte',mbar:'Enregistrer la carte',privacy:'Votre photo reste sur cet appareil : elle n’est jamais envoyée, et les données de localisation (EXIF) sont supprimées.',
   dlgalt:'Votre carte',dlgtip:'Appuyez longuement sur l’image (téléphone) ou clic droit → « Enregistrer l’image » pour la télécharger.',close:'Fermer',cardaria:'Aperçu de la carte',tplN:'Modèle',
-  badimg:'Impossible de lire cette image, essayez une photo JPG ou PNG.',big:'La photo est trop lourde (20 Mo maximum).',type:'Seules les photos JPG, PNG, WebP ou GIF sont acceptées.',dims:'Les dimensions de la photo sont trop grandes.',copied:'Message copié.',nocopy:'Le navigateur bloque la copie, sélectionnez et copiez le texte du champ Message.',installed:'Application installée.',noplug:'Le plugin Filesystem ou Share manque dans l’appli.',sharefail:'Partage impossible, réessayez.',sharefail2:'Partage impossible, utilisez le bouton Télécharger.',saved:'Enregistré : ',declined:'Enregistrement annulé.',busy:'Une fenêtre d’enregistrement est déjà ouverte, réessayez dans un instant.',downloaded:'Téléchargé : ',aiwriting:'L’IA écrit…',aidone:'Voici un nouveau message, modifiez-le si besoin.',aibusy:'L’IA est occupée, réessayez dans quelques minutes.',ainot:'L’IA n’est pas encore autorisée.',stopped:'Arrêté.',aifail:'Échec de l’écriture, réessayez.',cardof:'Carte : '},
+  badimg:'Impossible de lire cette image, essayez une photo JPG ou PNG.',big:'La photo est trop lourde (20 Mo maximum).',type:'Seules les photos JPG, PNG, WebP ou GIF sont acceptées.',dims:'Les dimensions de la photo sont trop grandes.',copied:'Message copié.',nocopy:'Le navigateur bloque la copie, sélectionnez et copiez le texte du champ Message.',installed:'Application installée.',noplug:'Le plugin Filesystem ou Share manque dans l’appli.',sharefail:'Partage impossible, réessayez.',sharefail2:'Partage impossible, utilisez le bouton Télécharger.',link:"Envoyer le lien de la carte",msave:"Enregistrer",mlink:"Lien",mshare:"Partager",linktext:"Je t'ai préparé une carte, touche pour l'ouvrir :",linkcopied:"Lien copié. Collez-le dans un message pour l'envoyer.",linknophoto:" Votre photo n'est pas incluse dans le lien.",linkfail:"Impossible de créer le lien, réessayez.",linkmanual:"Copiez le lien ci-dessous et envoyez-le :",vgot:"Vous avez reçu une carte",vfrom:"De la part de",vtap:"Touchez pour ouvrir",vmake:"Créer ma carte",saved:'Enregistré : ',declined:'Enregistrement annulé.',busy:'Une fenêtre d’enregistrement est déjà ouverte, réessayez dans un instant.',downloaded:'Téléchargé : ',aiwriting:'L’IA écrit…',aidone:'Voici un nouveau message, modifiez-le si besoin.',aibusy:'L’IA est occupée, réessayez dans quelques minutes.',ainot:'L’IA n’est pas encore autorisée.',stopped:'Arrêté.',aifail:'Échec de l’écriture, réessayez.',cardof:'Carte : '},
  occ:{xmas:{n:'Noël',t:['Joyeux Noël','Bonnes fêtes','Douce nuit','Un Noël chaleureux','Paix et joie'],m:['Je vous souhaite un Noël paisible, plein de chaleur, de rires et de tendresse.','Que la magie de Noël remplisse votre maison de joie et votre cœur de paix.','Joyeux Noël ! Reposez-vous bien et que les belles surprises soient nombreuses.','Avec toute mon affection, un merveilleux Noël et une belle nouvelle année.']},
   ny:{n:'Nouvel An',t:['Bonne année '+Y,'Meilleurs vœux','Bonjour '+Y+' !','Une année lumineuse','Santé et bonheur'],m:['Bonne année ! Santé, bonheur et réussite à chaque pas en '+Y+'.','Que cette nouvelle année vous apporte de beaux départs et mille sourires.','À une année de bonne santé, de belles aventures et de moments partagés.','Douze mois de joie, cinquante-deux semaines de fête et chaque jour un peu de chance.']},
   tet:{n:'Nouvel An lunaire',t:['Bonne année lunaire '+Y,'Prospérité et paix','Vœux du printemps','Bonne fortune','Santé et chance'],m:['Bonne année lunaire ! Santé, prospérité et un foyer plein de joie.','Que le nouveau printemps vous apporte paix, chance et réussite.','Une belle réunion de famille et une année d’abondance.','Que la fortune vous sourie toute l’année !']},
@@ -2314,7 +2352,8 @@ function applyLang(){
  if(!I18N_DOM.length)document.querySelectorAll('[data-i],[data-ip],[data-ia]').forEach(el=>I18N_DOM.push({el,t:el.dataset.i&&el.textContent,p:el.dataset.ip&&el.getAttribute('placeholder'),a:el.dataset.ia&&(el.getAttribute('aria-label')||el.getAttribute('alt'))}));
  for(const{el,t,p,a}of I18N_DOM){if(el.dataset.i)el.textContent=tr(el.dataset.i,t);if(el.dataset.ip)el.setAttribute('placeholder',tr(el.dataset.ip,p));if(el.dataset.ia)el.setAttribute(el.tagName==='IMG'?'alt':'aria-label',tr(el.dataset.ia,a))}
  for(const b of $('occ').querySelectorAll('button')){if(b.dataset.vi==null)b.dataset.vi=b.textContent;b.textContent=LOC()?occName(b.dataset.v):b.dataset.vi}
- if(native){$('save').textContent=tr('savesend','Lưu / gửi thiệp');$('msave').textContent=$('save').textContent}
+ if(native){$('save').textContent=tr('savesend','Lưu / gửi thiệp');$('msave').textContent=tr('msave','Tải ảnh')}
+ if(VIEW&&VIEW.from)$('envfrom').textContent=tr('vfrom','Từ')+' '+VIEW.from;
  document.title=tr('app','Xưởng thiệp chúc mừng');$('lang').value=S.lang;
 }
 function setLang(l){
@@ -2326,7 +2365,7 @@ function setLang(l){
 }
 /* ---------- trạng thái ---------- */
 const S={occ:'xmas',tpl:'x1',size:'doc',title:T.x1.title,titleAuto:true,to:'Bà nội',from:'Thanh Nam',msg:OCC.xmas.msgs[0],msgAuto:true,mi:0,font:'auto',anim:!RM,rel:'Ông bà',tone:'Ấm áp',note:'',lang:''};
-let photo=null;
+let photo=null,VIEW=null;
 
 /* ---------- bố cục chữ ---------- */
 function wrap(c,text,maxW){const out=[];for(const para of String(text).split('\n')){const tk=[];for(const w of para.split(/\s+/).filter(Boolean)){if(w.length<2||c.measureText(w).width<=maxW){tk.push([w,1]);continue}[...w].forEach((ch,i)=>tk.push([ch,i?0:1]))}if(!tk.length){out.push('');continue}let line=tk[0][0];for(let i=1;i<tk.length;i++){const t=line+(tk[i][1]?' ':'')+tk[i][0];if(c.measureText(t).width>maxW){out.push(line);line=tk[i][0]}else line=t}out.push(line)}return out}
@@ -2524,7 +2563,7 @@ MOB.addEventListener?.('change',peekShow);
 $('peek').onclick=()=>{cv.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})};
 $('thumbs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&MOB.matches)b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})});
 $('occ').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&MOB.matches)b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})});
-if(native){$('save').textContent='Lưu / gửi thiệp';$('msave').textContent='Lưu / gửi thiệp'}
+if(native)$('save').textContent='Lưu / gửi thiệp';
 $('share').onclick=async()=>{
  render();
  if(native)return nativeShare();
@@ -2538,7 +2577,7 @@ $('save').onclick=async()=>{
  if(dl){try{await dl.save({filename:name,data:blob});say(tr('saved','Đã lưu ')+name);return}catch(e){const c=e&&e.code;if(c==='declined'){say(tr('declined','Bạn đã huỷ lưu ảnh.'));return}if(c==='rate_limited'){say(tr('busy','Đang có một hộp thoại lưu, đợi giây lát rồi thử lại.'));return}}}
  const url=URL.createObjectURL(blob);
  if(!cl&&!(IOS&&standalone)){const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();say(tr('downloaded','Đã tải ')+name);return}
- $('dlgimg').src=url;$('dlg').showModal();
+ $('dlglink').hidden=true;$('dlgimg').hidden=false;$('dlgtip').textContent=tr('dlgtip','Nhấn giữ ảnh (điện thoại) hoặc nhấp chuột phải → “Lưu ảnh” để tải thiệp về.');$('dlgimg').src=url;$('dlg').showModal();
 };
 
 $('dlgclose').onclick=()=>$('dlg').close();
@@ -2560,9 +2599,52 @@ $('aigo').onclick=async()=>{
  finally{$('aigo').disabled=false;$('aistop').hidden=true;ac=null}
 };
 
+/* ---------- gửi thiệp bằng link ----------
+ Toàn bộ nội dung thiệp nằm trong phần # của link (trình duyệt không gửi phần này lên máy chủ).
+ Ảnh riêng không bao giờ được đưa vào link. Người nhận chỉ thấy chữ vẽ lên canvas, không chèn HTML. */
+const SITE='https://thanhnam9010.github.io/xuong-thiep/';
+function b64u(a){let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function unb64u(s){const b=atob(s.replace(/-/g,'+').replace(/_/g,'/')),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+async function zipb(a,pack){const st=new Blob([a]).stream().pipeThrough(pack?new CompressionStream('deflate-raw'):new DecompressionStream('deflate-raw'));const r=st.getReader(),out=[];let n=0;for(;;){const{done,value}=await r.read();if(done)break;n+=value.length;if(n>40000){r.cancel();throw new Error('big')}out.push(value)}const z=new Uint8Array(n);let o=0;for(const v of out){z.set(v,o);o+=v.length}return z}
+async function cardLink(){
+ const d={o:S.occ,t:S.tpl,s:S.size,ti:S.title,to:S.to.trim(),f:S.from.trim(),m:S.msg.trim(),fo:S.font,l:S.lang,a:S.anim?1:0};
+ let b=new TextEncoder().encode(JSON.stringify(d)),v='1';
+ if(window.CompressionStream){try{const z=await zipb(b,1);if(z.length<b.length){b=z;v='2'}}catch{}}
+ const here=!cl&&/^https?:$/.test(location.protocol)?location.origin+location.pathname:SITE;
+ return here+'#c='+v+'.'+b64u(b);
+}
+async function readLink(){
+ const m=/^#c=([12])\.([A-Za-z0-9_-]{8,16000})$/.exec(location.hash);if(!m)return null;
+ try{let b=unb64u(m[2]);if(m[1]==='2'){if(!window.DecompressionStream)return null;b=await zipb(b,0)}
+  const d=JSON.parse(new TextDecoder().decode(b));if(!d||typeof d!=='object'||Array.isArray(d))return null;
+  const str=x=>typeof x==='string'?x:'';if(!T[str(d.t)])return null;
+  return{occ:str(d.o),tpl:str(d.t),size:str(d.s),title:str(d.ti),to:str(d.to),from:str(d.f),msg:str(d.m),font:str(d.fo)||'auto',lang:LANGS[d.l]?d.l:'',anim:d.a!==0&&!RM,titleAuto:false,msgAuto:false}}
+ catch{return null}
+}
+async function sendLink(){
+ render();let url;
+ try{url=await cardLink()}catch{say(tr('linkfail','Chưa tạo được link, hãy thử lại.'));return}
+ const title=tr('cardof','Thiệp ')+occName(S.occ),text=tr('linktext','Mình gửi bạn một tấm thiệp, bấm vào để mở nhé:'),np=photo?tr('linknophoto',' Ảnh riêng không đi kèm link.'):'';
+ if(native){const P=CAP.Plugins||{},SH=P.Share||(CAP.registerPlugin?CAP.registerPlugin('Share'):null);if(SH){try{await SH.share({title,text,url,dialogTitle:title});if(np)say(np.trim())}catch(e){if(!/cancel/i.test(String(e&&e.message)))say(tr('sharefail','Chưa chia sẻ được, hãy thử lại.'))}return}}
+ if(!cl&&MOB.matches&&navigator.share){try{await navigator.share({title,text,url});if(np)say(np.trim());return}catch(e){if(e&&e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(url);say(tr('linkcopied','Đã sao chép link thiệp, dán vào tin nhắn để gửi.')+np)}
+ catch{$('dlgimg').hidden=true;$('dlglink').hidden=false;$('dlglink').value=url;$('dlgtip').textContent=tr('linkmanual','Sao chép link dưới đây rồi gửi cho người nhận:');$('dlg').showModal();$('dlglink').select()}
+}
+$('link').onclick=sendLink;$('mlink').onclick=sendLink;
+function enterView(v){
+ VIEW=v;document.body.classList.add('viewing');$('view').hidden=false;
+ $('vcard').prepend(cv);$('vcard').append($('msgline'));
+ $('envopen').onclick=()=>{
+  $('env').classList.add('open');
+  setTimeout(()=>{$('env').hidden=true;$('view').querySelector('.vgot').hidden=true;$('vcard').hidden=false;$('vcard').classList.add('pop');if(S.anim)setAnim(true);else render();$('vsave').focus({preventScroll:true})},RM?0:520);
+ };
+ $('vsave').onclick=()=>$('save').click();
+ $('vmake').onclick=()=>{location.replace(location.pathname+location.search)};
+}
+
 /* ---------- lưu & khôi phục ---------- */
 let kt=0;
-function keep(){clearTimeout(kt);kt=setTimeout(()=>{try{localStorage.setItem('thiep.v1',JSON.stringify(S))}catch{}},300)}
+function keep(){if(VIEW)return;clearTimeout(kt);kt=setTimeout(()=>{try{localStorage.setItem('thiep.v1',JSON.stringify(S))}catch{}},300)}
 const GL='AaẠạĐđ2027 Mừng';
 function loadFont(f){if(!document.fonts)return Promise.resolve();const fam=f==='auto'?T[S.tpl].font:f;return document.fonts.load('700 40px "'+fam+'"',GL).catch(()=>{})}
 function start(data){
@@ -2582,7 +2664,8 @@ function start(data){
  if(document.fonts){let ft=0;document.fonts.addEventListener('loadingdone',()=>{clearTimeout(ft);ft=setTimeout(()=>{bgCache.clear();thumbs();render()},60)});Promise.all(['Great Vibes','Dancing Script','Lobster','Pacifico','Charm'].map(f=>document.fonts.load('40px "'+f+'"',GL)).concat(document.fonts.load('800 40px "Playfair Display"',GL),document.fonts.load('40px Lora',GL),document.fonts.load('italic 500 40px Lora',GL))).catch(()=>{}).then(()=>{bgCache.clear();thumbs();render()})}
 }
 const hot=window.claude&&window.claude.hot;
-if(hot){hot.snapshot(()=>({...S}));hot.ready(start)}else start({});
+if(hot){hot.snapshot(()=>({...S}));hot.ready(start)}
+else readLink().then(v=>{if(v){enterView(v);start(v);if(v.from)$('envfrom').textContent=tr('vfrom','Từ')+' '+v.from.slice(0,80);document.title=tr('vgot','Bạn nhận được một tấm thiệp')}else start({})});
 }
 </script>
 </body>
