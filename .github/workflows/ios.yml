@@ -1,0 +1,41 @@
+# Build app iOS trên máy Mac của GitHub, không cần có Mac.
+# Chạy: tab Actions → "Build app iOS" → Run workflow. Xong thì tải ở mục Artifacts:
+#   - xuong-thiep-ipa: file .ipa CHƯA KÝ, dùng Sideloadly/AltStore ký bằng Apple ID để cài lên iPhone
+#   - xuong-thiep-simulator: bản chạy trên iOS Simulator (kéo App.app vào Simulator trên máy Mac)
+name: Build app iOS
+on:
+  workflow_dispatch:
+jobs:
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build && npx cap sync ios
+      - name: Build cho iPhone (chưa ký)
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -archivePath ios/App/build/App.xcarchive archive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+          mkdir -p ios/App/build/Payload
+          cp -R ios/App/build/App.xcarchive/Products/Applications/App.app ios/App/build/Payload/
+          cd ios/App/build && zip -qry xuong-thiep-unsigned.ipa Payload
+      - name: Build cho Simulator
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath ios/App/build/sim build
+          cd ios/App/build/sim/Build/Products/Debug-iphonesimulator && zip -qry ../../../../simulator.zip App.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xuong-thiep-ipa
+          path: ios/App/build/xuong-thiep-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xuong-thiep-simulator
+          path: ios/App/build/simulator.zip
