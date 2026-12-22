@@ -2631,11 +2631,16 @@ async function sendLink(){
  catch{$('dlgimg').hidden=true;$('dlglink').hidden=false;$('dlglink').value=url;$('dlgtip').textContent=tr('linkmanual','Sao chép link dưới đây rồi gửi cho người nhận:');$('dlg').showModal();$('dlglink').select()}
 }
 $('link').onclick=sendLink;$('mlink').onclick=sendLink;
+function chime(){
+ try{const A=window.AudioContext||window.webkitAudioContext;if(!A||RM)return;const a=new A(),t0=a.currentTime+.05,out=a.createGain();out.gain.value=.22;out.connect(a.destination);
+  [[0,784],[.16,988],[.32,1175],[.48,1568],[.78,1319],[.94,1568],[1.1,1976]].forEach(([d,f])=>{for(const[m,g]of[[1,1],[2,.25]]){const o=a.createOscillator(),e=a.createGain();o.type='sine';o.frequency.value=f*m;e.gain.setValueAtTime(0,t0+d);e.gain.linearRampToValueAtTime(g*.5,t0+d+.01);e.gain.exponentialRampToValueAtTime(.0005,t0+d+1.4);o.connect(e).connect(out);o.start(t0+d);o.stop(t0+d+1.5)}});
+  setTimeout(()=>a.close().catch(()=>{}),3500)}catch{}
+}
 function enterView(v){
  VIEW=v;document.body.classList.add('viewing');$('view').hidden=false;
  $('vcard').prepend(cv);$('vcard').append($('msgline'));
  $('envopen').onclick=()=>{
-  $('env').classList.add('open');
+  $('env').classList.add('open');chime();
   setTimeout(()=>{$('env').hidden=true;$('view').querySelector('.vgot').hidden=true;$('vcard').hidden=false;$('vcard').classList.add('pop');if(S.anim)setAnim(true);else render();$('vsave').focus({preventScroll:true})},RM?0:520);
  };
  $('vsave').onclick=()=>$('save').click();
