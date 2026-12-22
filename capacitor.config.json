@@ -1,0 +1,16 @@
+{
+  "appId": "vn.xuongthiep.app",
+  "appName": "Xưởng thiệp",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#8c0b1f"
+  },
+  "ios": {
+    "backgroundColor": "#07030c",
+    "contentInset": "never"
+  },
+  "server": {
+    "url": "https://thanhnam9010.github.io/xuong-thiep/",
+    "errorPath": "index.html"
+  }
+}
