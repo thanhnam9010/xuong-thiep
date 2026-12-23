@@ -274,40 +274,40 @@ const CC=CAN[(Y-4)%10]+' '+CHI[(Y-4)%12];
 
 const OCC={
  xmas:{name:'Giáng sinh',tpls:['x1','x2','x3'],ai:'Giáng sinh (Noel)',
-  msgs:['Chúc bạn một mùa Giáng sinh ấm áp bên những người thân yêu, ngập tràn tiếng cười và những điều bất ngờ dễ thương.',
-   'Mong ánh nến đêm Noel sưởi ấm trái tim bạn, và năm mới mang đến thật nhiều bình an, may mắn.',
-   'Giáng sinh này, chúc nhà mình luôn đủ đầy, đông vui và ấm áp như ngọn lửa bên lò sưởi.',
-   'Cảm ơn vì đã luôn ở bên. Chúc bạn một mùa lễ an lành và một năm mới thật rực rỡ!']},
+  msgs:['Chúc {b} một mùa Giáng sinh ấm áp bên những người thân yêu, ngập tràn tiếng cười và những điều bất ngờ dễ thương.',
+   'Mong ánh nến đêm Noel sưởi ấm trái tim {b}, và năm mới mang đến thật nhiều bình an, may mắn.',
+   'Giáng sinh này, chúc {b} và gia đình luôn đủ đầy, đông vui và ấm áp như ngọn lửa bên lò sưởi.',
+   'Cảm ơn {b} vì đã luôn ở bên. Chúc {b} một mùa lễ an lành và một năm mới thật rực rỡ!']},
  ny:{name:'Năm mới',tpls:['n1','n2'],ai:'Năm mới dương lịch '+Y,
-  msgs:['Chúc mừng năm mới! Mong một năm thật nhiều sức khoẻ, niềm vui và những khởi đầu tốt đẹp.',
-   'Năm cũ khép lại, năm mới mở ra. Chúc bạn vạn sự như ý, công việc hanh thông, gia đình hạnh phúc.',
-   'Cảm ơn một năm đã cùng nhau cố gắng. Chúc năm mới bùng nổ thành công và luôn giữ nụ cười.',
-   'Mười hai tháng an vui, năm mươi hai tuần thuận lợi, ba trăm sáu mươi lăm ngày hạnh phúc!']},
+  msgs:['Chúc mừng năm mới! Mong {b} có một năm thật nhiều sức khoẻ, niềm vui và những khởi đầu tốt đẹp.',
+   'Năm cũ khép lại, năm mới mở ra. Chúc {b} vạn sự như ý, công việc hanh thông, gia đình hạnh phúc.',
+   'Cảm ơn {b} vì một năm đã cùng nhau cố gắng. Chúc {b} năm mới bùng nổ thành công và luôn giữ nụ cười.',
+   'Chúc {b} mười hai tháng an vui, năm mươi hai tuần thuận lợi, ba trăm sáu mươi lăm ngày hạnh phúc!']},
  tet:{name:'Tết',tpls:['t1','t2','t3'],ai:'Tết Nguyên Đán, năm '+CC+' '+Y,
-  msgs:['Chúc Tết an khang thịnh vượng, vạn sự như ý, sức khoẻ dồi dào, tiền vào như nước.',
-   'Xuân về mang theo lộc biếc, chúc gia đình mình sum vầy, ấm no và tràn đầy tiếng cười.',
-   'Năm mới chúc bạn tấn tài tấn lộc tấn bình an, công thành danh toại, gia đạo hưng long.',
-   'Mong năm '+CC+' mang đến cho bạn một năm hiền hoà, đủ đầy và nhiều niềm vui bất ngờ.']},
+  msgs:['Chúc {b} năm mới an khang thịnh vượng, vạn sự như ý, sức khoẻ dồi dào, tiền vào như nước.',
+   'Xuân về mang theo lộc biếc, chúc {b} và gia đình sum vầy, ấm no và tràn đầy tiếng cười.',
+   'Năm mới chúc {b} tấn tài tấn lộc tấn bình an, công thành danh toại, gia đạo hưng long.',
+   'Mong năm '+CC+' mang đến cho {b} một năm hiền hoà, đủ đầy và nhiều niềm vui bất ngờ.']},
  bday:{name:'Sinh nhật',tpls:['b1','b2','b3'],ai:'sinh nhật',
-  msgs:['Chúc mừng sinh nhật! Tuổi mới thật nhiều sức khoẻ, niềm vui và những điều tuyệt vời nhất.',
-   'Chúc bạn tuổi mới rực rỡ, mọi ước mơ đều thành hiện thực và luôn được yêu thương thật nhiều.',
-   'Thêm một tuổi, thêm nhiều trải nghiệm đáng nhớ. Chúc bạn luôn vui tươi, bình an và thành công.',
-   'Cảm ơn vì đã có mặt trên đời này. Chúc sinh nhật thật vui, bánh thật ngọt và quà thật nhiều!']},
+  msgs:['Chúc mừng sinh nhật {b}! Tuổi mới thật nhiều sức khoẻ, niềm vui và những điều tuyệt vời nhất.',
+   'Chúc {b} tuổi mới rực rỡ, mọi ước mơ đều thành hiện thực và luôn được yêu thương thật nhiều.',
+   'Thêm một tuổi, thêm nhiều trải nghiệm đáng nhớ. Chúc {b} luôn vui tươi, bình an và thành công.',
+   'Cảm ơn {b} vì đã có mặt trên đời này. Chúc {b} sinh nhật thật vui, bánh thật ngọt và quà thật nhiều!']},
  val:{name:'Valentine',tpls:['v1','v2','v3'],ai:'Valentine (ngày lễ tình nhân 14/2), gửi người thương',
-  msgs:['Cảm ơn vì đã đến và làm mỗi ngày của mình trở nên dịu dàng hơn. Valentine thật hạnh phúc nhé!',
-   'Có nhau bên cạnh, ngày nào cũng là ngày lễ tình nhân. Mãi thương!',
+  msgs:['Cảm ơn {b} vì đã đến và làm mỗi ngày trở nên dịu dàng hơn. Valentine thật hạnh phúc nhé!',
+   'Có {b|nhau} bên cạnh, ngày nào cũng là ngày lễ tình nhân. Mãi thương!',
    'Chúc chúng ta luôn nắm tay nhau qua mọi mùa, cùng cười, cùng lớn lên và cùng yêu thương.',
-   'Gửi trọn trái tim trong tấm thiệp nhỏ này. Chúc một ngày Valentine ngọt ngào như sô-cô-la.']},
+   'Gửi {b} trọn trái tim trong tấm thiệp nhỏ này. Chúc {b} một ngày Valentine ngọt ngào như sô-cô-la.']},
  w83:{name:'8/3',tpls:['w1','w2','w3'],ai:'ngày Quốc tế Phụ nữ 8/3',
-  msgs:['Chúc bạn luôn xinh đẹp, rạng rỡ và hạnh phúc, không chỉ hôm nay mà mỗi ngày trong năm.',
-   'Cảm ơn vì đã luôn dịu dàng, mạnh mẽ và yêu thương. Chúc một ngày 8/3 ngập tràn hoa và niềm vui.',
-   'Chúc người phụ nữ tuyệt vời luôn khoẻ mạnh, an vui và mãi là bông hoa đẹp nhất của cả nhà.',
-   'Mong bạn luôn được yêu thương, trân trọng và tự tin theo đuổi những điều mình mơ ước.']},
+  msgs:['Chúc {b} luôn xinh đẹp, rạng rỡ và hạnh phúc, không chỉ hôm nay mà mỗi ngày trong năm.',
+   'Cảm ơn {b} vì đã luôn dịu dàng, mạnh mẽ và yêu thương. Chúc {b} một ngày 8/3 ngập tràn hoa và niềm vui.',
+   'Chúc {b|người phụ nữ tuyệt vời} luôn khoẻ mạnh, an vui và mãi là bông hoa đẹp nhất của cả nhà.',
+   'Mong {b} luôn được yêu thương, trân trọng và tự tin theo đuổi những điều mình mơ ước.']},
  tch:{name:'20/11',tpls:['g1','g2','g3'],dear:'Kính gửi',ai:'ngày Nhà giáo Việt Nam 20/11, gửi thầy cô giáo',
-  msgs:['Kính chúc thầy cô luôn mạnh khoẻ, hạnh phúc và mãi giữ ngọn lửa yêu nghề. Chúng em biết ơn thầy cô thật nhiều.',
-   'Cảm ơn thầy cô đã kiên nhẫn dìu dắt, cho chúng em kiến thức và cả những bài học làm người.',
-   'Nhân ngày Nhà giáo Việt Nam 20/11, em kính chúc thầy cô dồi dào sức khoẻ và luôn vui với những chuyến đò tri thức.',
-   'Một chữ cũng là thầy, nửa chữ cũng là thầy. Em xin gửi lời tri ân sâu sắc nhất đến thầy cô.']}
+  msgs:['Kính chúc {t} luôn mạnh khoẻ, hạnh phúc và mãi giữ ngọn lửa yêu nghề. Chúng em biết ơn {t} thật nhiều.',
+   'Cảm ơn {t} đã kiên nhẫn dìu dắt, cho chúng em kiến thức và cả những bài học làm người.',
+   'Nhân ngày Nhà giáo Việt Nam 20/11, em kính chúc {t} dồi dào sức khoẻ và luôn vui với những chuyến đò tri thức.',
+   'Một chữ cũng là thầy, nửa chữ cũng là thầy. Em xin gửi lời tri ân sâu sắc nhất đến {t}.']}
 };
 
 /* ---------- tiện ích vẽ ---------- */
@@ -2531,10 +2531,10 @@ Object.assign(T,{
   cloud(c,o.x-r*1.1,o.y+r*.7,r*.6,'rgba(20,60,90,.95)','rgba(255,220,140,.5)')}),
 });
 OCC.moon={name:'Trung thu',tpls:['m1','m2','m3','m4','m5','m6','m7','m8','m9','m10','m11','m12','m13','m14','m15','m16','m17','m18','m19','m20'],ai:'Tết Trung thu (rằm tháng Tám âm lịch)',
- msgs:['Chúc cả nhà một mùa Trung thu đoàn viên, trăng tròn ấm áp và thật nhiều niềm vui bên nhau.',
-  'Trăng rằm tháng Tám sáng tròn, chúc bạn mọi điều viên mãn, an khang và hạnh phúc.',
-  'Mong mùa trăng này mang đến cho bạn những phút giây bình yên, ngọt ngào như chiếc bánh nướng thơm.',
-  'Chúc các bé Trung thu thật vui, rước đèn thật sáng, phá cỗ thật no và luôn ngoan, khoẻ!']};
+ msgs:['Chúc {b|cả nhà} một mùa Trung thu đoàn viên, trăng tròn ấm áp và thật nhiều niềm vui bên nhau.',
+  'Trăng rằm tháng Tám sáng tròn, chúc {b} mọi điều viên mãn, an khang và hạnh phúc.',
+  'Mong mùa trăng này mang đến cho {b} những phút giây bình yên, ngọt ngào như chiếc bánh nướng thơm.',
+  'Chúc {k} Trung thu thật vui, rước đèn thật sáng, phá cỗ thật no và luôn ngoan, khoẻ!']};
 
 /* ---------- 20/10: 20 mẫu ---------- */
 Object.assign(T,{
@@ -2622,10 +2622,10 @@ Object.assign(T,{
   bowRibbon(c,o.x,ty,s*.14,'#fff','#e0a0b0')}),
 });
 OCC.w2010={name:'20/10',tpls:['p1','p2','p3','p4','p5','p6','p7','p8','p9','p10','p11','p12','p13','p14','p15','p16','p17','p18','p19','p20'],ai:'ngày Phụ nữ Việt Nam 20/10',
- msgs:['Chúc bạn một ngày 20/10 thật rạng rỡ, luôn xinh đẹp, hạnh phúc và được yêu thương thật nhiều.',
-  'Cảm ơn vì đã luôn dịu dàng và mạnh mẽ. Chúc bạn mãi tươi tắn như những đoá hoa đẹp nhất.',
-  'Nhân ngày Phụ nữ Việt Nam, chúc mẹ, chị và những người phụ nữ thân yêu luôn khoẻ mạnh, an vui.',
-  'Mong bạn luôn tự tin, toả sáng và bình yên trên mọi con đường mình chọn. Chúc mừng 20/10!']};
+ msgs:['Chúc {b} một ngày 20/10 thật rạng rỡ, luôn xinh đẹp, hạnh phúc và được yêu thương thật nhiều.',
+  'Cảm ơn {b} vì đã luôn dịu dàng và mạnh mẽ. Chúc {b} mãi tươi tắn như những đoá hoa đẹp nhất.',
+  'Nhân ngày Phụ nữ Việt Nam, chúc {b|mẹ, chị và những người phụ nữ thân yêu} luôn khoẻ mạnh, an vui.',
+  'Mong {b} luôn tự tin, toả sáng và bình yên trên mọi con đường mình chọn. Chúc mừng 20/10!']};
 /* ---------- ngôn ngữ ---------- */
 const LANGS={vi:'Tiếng Việt',en:'English',zh:'中文',ja:'日本語',ko:'한국어',fr:'Français'};
 const L10N={
@@ -2720,7 +2720,37 @@ const LOC=()=>L10N[S.lang]||null;
 function tr(k,vi){const L=LOC();return L&&L.ui[k]!=null?L.ui[k]:vi}
 const TPLOCC={};for(const o in OCC)OCC[o].tpls.forEach((id,i)=>TPLOCC[id]=[o,i]);
 function titleOf(id){const L=LOC();if(!L)return T[id].title;const[o,i]=TPLOCC[id],a=L.occ[o].t;return a[i%a.length]}
-function msgsOf(o){const L=LOC();return L?L.occ[o].m:OCC[o].msgs}
+function msgsOf(o){const L=LOC();return L?L.occ[o].m:OCC[o].msgs.map(m=>fillMsg(m,S.to))}
+/* Lời chúc mẫu tiếng Việt xưng hô theo ô "Gửi đến": "Bà nội" -> "bà", "Cô Hạnh" -> "cô", "Lan" -> "Lan".
+ {b}: người nhận; {b|...}: chữ dùng khi bỏ trống ô; {t}: thầy cô; {k}: các bé. */
+const KIN2=['quý thầy cô','các thầy cô','anh chị em','quý khách','thầy cô','cô thầy','ông bà','bố mẹ','ba mẹ','ba má','cha mẹ','anh chị','chị em','anh em','cô chú','cô dì','cô bác','chú bác','chú thím','cậu mợ','dì dượng','các bạn','các con','các cháu','các bé','các em','các anh','các chị','các cô','các chú','các bác','các thầy','hai bạn','hai con','hai cháu','hai em','hai bác','cả nhà','cả lớp','mọi người','người yêu','người thương'],
+ KIN1=['cụ','ông','bà','bố','ba','cha','mẹ','má','bác','cô','chú','dì','cậu','mợ','thím','dượng','thầy','anh','chị','em','con','cháu','bé','vợ','chồng','sếp','bạn'],
+ GROUP=['gia','công','phòng','nhóm','lớp','đội','team','tập','quý','các','toàn','cả'],
+ ELDER=/^(quý|cụ|ông|bà|bác|thầy|cô|các (thầy|cô|bác)|hai bác)( |$)/,KID=/^(các |hai )?(bé|con|cháu|em)$/;
+function whoOf(n){
+ n=String(n||'').normalize('NFC').replace(/[^\p{L}\p{M}\p{N}\s,&.'’-]/gu,' ').replace(/\s+/g,' ').trim().replace(/^(kính gửi|thân gửi|gửi đến|gửi)\s+/i,'').replace(/[\s,.&-]+$/,'');
+ if(!n)return null;
+ const l=n.toLowerCase(),w=l.split(' '),low=n[0].toLowerCase()+n.slice(1),starts=k=>l===k||l.startsWith(k+' ');
+ const k2=KIN2.find(starts),kin=k2||KIN1.includes(w[0]);
+ if(/,|&| và /.test(l))return{a:kin?low:n,b:kin?low:'các bạn'};
+ if(l==='gia đình'||starts('nhà mình')||starts('gia đình mình'))return{a:'cả nhà',b:'cả nhà'};
+ if(starts('khách hàng'))return{a:'quý khách',b:'quý khách'};
+ if(k2)return{a:k2,b:k2};
+ if(kin)return{a:w[0],b:w[0]};
+ if(w.length>1&&GROUP.includes(w[0])&&/^(gia đình|công ty|phòng|nhóm|lớp|đội|team|tập thể|quý|các|toàn thể|cả) /.test(l+' '))return{a:low,b:low};
+ const name=n.replace(/ (yêu dấu|yêu quý|thân yêu|thân mến|yêu)$/i,'');
+ return name.split(' ').length<3?{a:name,b:'bạn'}:{a:'bạn',b:'bạn'};
+}
+function fillMsg(m,to){
+ const p=whoOf(to);let used=0;
+ if(p&&ELDER.test(p.a))m=m.replace(/(^|[.!?] )Chúc (?=\{b)/g,'$1Kính chúc ');
+ if(!p||/^(cả nhà|gia đình)( |$)/.test(p.a))m=m.replace('{b} và gia đình',p?p.a:'cả nhà');
+ return m.replace(/\{([btk])(?:\|([^}]*))?\}/g,(x,k,d)=>{
+  if(k==='t')return p&&/(^| )(thầy|cô)( |$)/.test(p.a)?p.a:'thầy cô';
+  if(k==='k')return p&&KID.test(p.a)?p.a:'các bé';
+  return p?(used++?p.b:p.a):d||'bạn'});
+}
+function autoMsg(){if(!S.msgAuto)return;const m=msgsOf(S.occ);S.msg=m[S.mi%m.length];$('msg').value=S.msg}
 function occName(o){const L=LOC();return L?L.occ[o].n:OCC[o].name}
 function sampleTo(o){const m=(LOC()||{sample:VISAMPLE}).sample;return m[o]||m.def}
 function isSample(n){return[VISAMPLE].concat(Object.values(L10N).map(l=>l.sample)).some(m=>Object.values(m).includes(n))}
@@ -2738,8 +2768,8 @@ function applyLang(){
 function setLang(l){
  if(!LANGS[l])l='vi';S.lang=l;applyLang();
  if(S.titleAuto){S.title=titleOf(S.tpl);$('title').value=S.title}
- if(S.msgAuto){const m=msgsOf(S.occ);S.msg=m[S.mi%m.length];$('msg').value=S.msg}
  if(isSample(S.to)){S.to=sampleTo(S.occ);$('to').value=S.to}
+ autoMsg();
  thumbs();render();keep();
 }
 /* ---------- trạng thái ---------- */
@@ -2841,8 +2871,8 @@ const REL_OK=["Gia đình", "Ông bà", "Bố mẹ", "Người yêu", "Bạn bè
 function fill(){for(const k of['title','to','from','msg','font','rel','tone','note'])$(k).value=S[k];pressed('occ',S.occ);pressed('size',S.size);$('anim').checked=S.anim}
 function setOcc(o){
  if(o===S.occ)return;S.occ=o;S.tpl=OCC[o].tpls[0];
- if(S.msgAuto){S.mi=0;S.msg=msgsOf(o)[0];$('msg').value=S.msg}
  if(isSample(S.to)){S.to=sampleTo(o);$('to').value=S.to}
+ if(S.msgAuto)S.mi=0;autoMsg();
  setTpl(S.tpl,1);pressed('occ',o);
 }
 function setTpl(id,all){S.tpl=id;if(S.titleAuto){S.title=titleOf(id);$('title').value=S.title}if(all)thumbs();else pressed('thumbs',id);if(S.anim)fxInit();render();keep()}
@@ -2851,7 +2881,7 @@ let say=(m)=>{$('msgline').textContent=m;clearTimeout(msgT);if(m)msgT=setTimeout
 $('occ').onclick=e=>{const b=e.target.closest('button');if(b)setOcc(b.dataset.v)};
 $('thumbs').onclick=e=>{const b=e.target.closest('button');if(b)setTpl(b.dataset.v)};
 $('size').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.size=b.dataset.v;pressed('size',S.size);render();keep()};
-for(const k of['title','to','from','msg','note','rel','tone'])$(k).addEventListener('input',()=>{S[k]=$(k).value;if(k==='title')S.titleAuto=false;if(k==='msg')S.msgAuto=false;soon();keep()});
+for(const k of['title','to','from','msg','note','rel','tone'])$(k).addEventListener('input',()=>{S[k]=$(k).value;if(k==='title')S.titleAuto=false;if(k==='msg')S.msgAuto=false;if(k==='to')autoMsg();soon();keep()});
 $('font').onchange=()=>{S.font=$('font').value;loadFont(S.font).then(render);keep()};
 $('anim').onchange=()=>{setAnim($('anim').checked);keep()};
 $('lang').onchange=()=>setLang($('lang').value);
@@ -3045,8 +3075,8 @@ function start(data){
  if(!LANGS[S.lang]){const n=String(navigator.language||'vi').slice(0,2).toLowerCase();S.lang=LANGS[n]?n:'vi'}
  applyLang();
  if(S.titleAuto)S.title=titleOf(S.tpl);
- if(S.msgAuto){const m=msgsOf(S.occ);S.msg=m[(S.mi|0)%m.length]}
  if(isSample(S.to))S.to=sampleTo(S.occ);
+ if(S.msgAuto){const m=msgsOf(S.occ);S.msg=m[(S.mi|0)%m.length]}
  fill();thumbs();setAnim(S.anim);
  if(document.fonts){let ft=0;document.fonts.addEventListener('loadingdone',()=>{clearTimeout(ft);ft=setTimeout(()=>{bgCache.clear();thumbs();render()},60)});Promise.all(['Great Vibes','Dancing Script','Lobster','Pacifico','Charm'].map(f=>document.fonts.load('40px "'+f+'"',GL)).concat(document.fonts.load('800 40px "Playfair Display"',GL),document.fonts.load('40px Lora',GL),document.fonts.load('italic 500 40px Lora',GL))).catch(()=>{}).then(()=>{bgCache.clear();thumbs();render()})}
 }
