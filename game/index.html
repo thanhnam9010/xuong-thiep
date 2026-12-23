@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#03141c">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Săn Bọ Neon: game bắn bọ màn hình dọc, chơi ngay trên trình duyệt.">
 <title>Săn Bọ Neon</title>
 <style>
@@ -14,14 +15,16 @@ canvas{display:block;width:100%;height:100%}
 .btn{position:absolute;right:10px;width:42px;height:42px;border-radius:12px;border:1px solid rgba(62,240,255,.45);background:rgba(3,20,28,.7);color:#bff9ff;font-size:18px;display:grid;place-items:center;cursor:pointer;padding:0}
 .btn:focus-visible{outline:2px solid #ffd43b;outline-offset:2px}
 #mute{top:calc(env(safe-area-inset-top,0px) + 74px)}
+#home{right:auto;left:10px;top:calc(env(safe-area-inset-top,0px) + 74px);width:auto;padding:0 12px;font-size:14px;font-weight:700;text-decoration:none;gap:6px;display:flex;align-items:center}
 #pause{top:calc(env(safe-area-inset-top,0px) + 124px)}
-.btn[hidden]{display:none}
+.btn[hidden],#home[hidden]{display:none}
 </style>
 </head>
 <body>
 <div id="safe"></div>
 <div id="stage">
 <canvas id="c" aria-label="Màn hình game Săn Bọ Neon"></canvas>
+<a class="btn" id="home" href="../index.html" aria-label="Về trang làm thiệp">💌 Thiệp</a>
 <button class="btn" id="mute" type="button" aria-label="Tắt / bật âm thanh">🔊</button>
 <button class="btn" id="pause" type="button" aria-label="Tạm dừng" hidden>⏸</button>
 </div>
@@ -309,7 +312,7 @@ function loop(ts){const dt=Math.min(.033,last?(ts-last)/1000:0);last=ts;update(d
 
 /* ---------- điều khiển ---------- */
 const btnMute=document.getElementById('mute'),btnPause=document.getElementById('pause');
-function syncButtons(){btnMute.textContent=muted?'🔇':'🔊';btnPause.hidden=G.state!=='play'&&G.state!=='pause';btnPause.textContent=G.state==='pause'?'▶':'⏸'}
+function syncButtons(){document.getElementById('home').hidden=G.state==='play';btnMute.textContent=muted?'🔇':'🔊';btnPause.hidden=G.state!=='play'&&G.state!=='pause';btnPause.textContent=G.state==='pause'?'▶':'⏸'}
 btnMute.onclick=e=>{e.stopPropagation();muted=!muted;try{localStorage.setItem('sbn.mute',muted?'1':'0')}catch{}audio();syncButtons()};
 btnPause.onclick=e=>{e.stopPropagation();togglePause()};
 function togglePause(){if(G.state==='play')G.state='pause';else if(G.state==='pause'){G.state='play';last=0}syncButtons()}

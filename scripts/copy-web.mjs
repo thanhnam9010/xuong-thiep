@@ -1,7 +1,7 @@
 // Chép các file của trang web vào thư mục www để Capacitor đóng gói thành app,
 // rồi gắn capacitor.js (lõi Capacitor) vào www/index.html. Bản web gốc không bị đổi.
 import { cpSync, mkdirSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
-const files = ['index.html', 'manifest.webmanifest', 'sw.js', 'icons'];
+const files = ['index.html', 'manifest.webmanifest', 'sw.js', 'icons', 'game'];
 rmSync('www', { recursive: true, force: true });
 mkdirSync('www');
 for (const f of files) cpSync(f, `www/${f}`, { recursive: true });
