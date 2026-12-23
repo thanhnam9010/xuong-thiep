@@ -9,3 +9,4 @@ ios/App/build/
 *.ipa
 nen/
 New folder/
+deploy.local.json

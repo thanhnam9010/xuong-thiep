@@ -91,5 +91,9 @@ Sửa `index.html` rồi chạy:
 npm run deploy
 ```
 
+Lệnh này cập nhật cả GitHub Pages lẫn server riêng https://thiep.congnghedt.com. Muốn cập nhật một nơi:
+`npm run deploy -- github` hoặc `npm run deploy -- server`. Địa chỉ SSH của server nằm trong
+`deploy.local.json` (không đưa lên git, xem mẫu ở đầu `scripts/deploy.mjs`).
+
 Sau 1–2 phút, mọi app sẽ có bản mới ở lần mở kế tiếp. Chỉ cần build lại APK/IPA khi đổi phần
 native (tên app, icon, quyền truy cập, thêm plugin) hoặc muốn cập nhật bản dự phòng offline.
