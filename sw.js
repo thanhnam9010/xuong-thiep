@@ -1,6 +1,6 @@
 // Service worker của Xưởng thiệp: cho app chạy không cần mạng.
 // Khi sửa index.html hay thêm file, tăng số phiên bản để điện thoại tải bản mới.
-const VERSION = 'thiep-v9';
+const VERSION = 'thiep-v10';
 const FONT_CACHE = 'thiep-fonts-v1';
 const CORE = [
   './',
@@ -10,7 +10,11 @@ const CORE = [
   './icons/icon-512.png',
   './icons/maskable-512.png',
   './icons/apple-touch-icon.png',
-  './game/index.html'
+  './game/index.html',
+  './game/manifest.webmanifest',
+  './game/icons/icon-192.png',
+  './game/icons/icon-512.png',
+  './game/icons/icon-180.png'
 ];
 
 self.addEventListener('install', e => {

@@ -1,0 +1,16 @@
+{
+  "name": "Săn Bọ Neon",
+  "short_name": "Săn Bọ",
+  "description": "Game bắn bọ màn hình dọc kiểu neon.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#03141c",
+  "theme_color": "#03141c",
+  "lang": "vi",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

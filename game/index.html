@@ -7,16 +7,29 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Săn Bọ Neon: game bắn bọ màn hình dọc, chơi ngay trên trình duyệt.">
 <title>Săn Bọ Neon</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Săn Bọ">
 <style>
-html,body{margin:0;height:100%;background:#010609;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:system-ui,"Segoe UI",Roboto,sans-serif}
+html,body{margin:0;height:100%;background:#010609;overflow:hidden;touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;font-family:system-ui,"Segoe UI",Roboto,sans-serif}
 #stage{position:fixed;top:0;left:50%;transform:translateX(-50%);height:100%;box-shadow:0 0 60px rgba(62,240,255,.12)}
 canvas{display:block;width:100%;height:100%}
-#safe{position:fixed;top:0;padding-top:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none}
+#safe{position:fixed;top:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none}
 .btn{position:absolute;right:10px;width:42px;height:42px;border-radius:12px;border:1px solid rgba(62,240,255,.45);background:rgba(3,20,28,.7);color:#bff9ff;font-size:18px;display:grid;place-items:center;cursor:pointer;padding:0}
 .btn:focus-visible{outline:2px solid #ffd43b;outline-offset:2px}
 #mute{top:calc(env(safe-area-inset-top,0px) + 74px)}
 #home{right:auto;left:10px;top:calc(env(safe-area-inset-top,0px) + 74px);width:auto;padding:0 12px;font-size:14px;font-weight:700;text-decoration:none;gap:6px;display:flex;align-items:center}
 #pause{top:calc(env(safe-area-inset-top,0px) + 124px)}
+#fs{top:calc(env(safe-area-inset-top,0px) + 174px)}
+#rot{position:fixed;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#03141c;color:#bff9ff;font:700 18px/1.4 system-ui,sans-serif;text-align:center;padding:24px}
+#rot.on{display:flex}
+#rot b{font-size:54px;animation:spin 1.6s ease-in-out infinite}
+@keyframes spin{0%,30%{transform:rotate(90deg)}70%,100%{transform:rotate(0)}}
+@media(prefers-reduced-motion:reduce){#rot b{animation:none}}
 .btn[hidden],#home[hidden]{display:none}
 </style>
 </head>
@@ -27,22 +40,26 @@ canvas{display:block;width:100%;height:100%}
 <a class="btn" id="home" href="../index.html" aria-label="Về trang làm thiệp">💌 Thiệp</a>
 <button class="btn" id="mute" type="button" aria-label="Tắt / bật âm thanh">🔊</button>
 <button class="btn" id="pause" type="button" aria-label="Tạm dừng" hidden>⏸</button>
+<button class="btn" id="fs" type="button" aria-label="Toàn màn hình" hidden>⛶</button>
 </div>
+<div id="rot" role="alert"><b aria-hidden="true">📱</b>Hãy xoay dọc điện thoại để chơi nhé</div>
 <script>
 {
 'use strict';
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),stage=document.getElementById('stage');
 const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const AUTO=/[?&]auto\b/.test(location.search);
-let W=480,H=900,K=1,SAFE=0;
+const maxY=()=>H-70-SAFEB;
+let W=480,H=900,K=1,SAFE=0,SAFEB=0;
 
 /* ---------- kích thước màn hình ---------- */
 function resize(){
  const vw=innerWidth,vh=innerHeight,cw=Math.min(vw,vh*.62);
- stage.style.width=cw+'px';const dpr=Math.min(devicePixelRatio||1,2.5);
+ stage.style.width=cw+'px';const dpr=Math.min(devicePixelRatio||1,2);
  cv.width=Math.round(cw*dpr);cv.height=Math.round(vh*dpr);K=cv.width/W;H=cv.height/K;
- SAFE=(parseFloat(getComputedStyle(document.getElementById('safe')).paddingTop)||0)*W/cw;
- initStars();if(P){P.tx=clamp(P.tx,22,W-22);P.ty=clamp(P.ty,H*.35,H-70)}
+ const sc=getComputedStyle(document.getElementById('safe'));SAFE=(parseFloat(sc.paddingTop)||0)*W/cw;SAFEB=(parseFloat(sc.paddingBottom)||0)*W/cw;
+ initStars();if(P){P.tx=clamp(P.tx,22,W-22);P.ty=clamp(P.ty,H*.35,maxY())}
+ checkRot();
 }
 
 /* ---------- hình vẽ dựng sẵn (có ánh neon) ---------- */
@@ -104,7 +121,7 @@ const keys={};
 function newGame(){
  Object.assign(G,{score:0,wave:0,lives:3,combo:0,comboT:0,boss:null,banner:null,newBest:false,waveT:0,bossT:0,shake:0,flash:0});
  bolts=[];ebul=[];foes=[];parts=[];texts=[];pups=[];
- P={x:W/2,y:H-150,tx:W/2,ty:H-150,lvl:1,fireT:0,inv:1.6,shield:0};
+ P={x:W/2,y:H-150-SAFEB,tx:W/2,ty:H-150-SAFEB,lvl:1,fireT:0,inv:1.6,shield:0};
  G.state='play';nextWave();syncButtons();
 }
 function nextWave(){
@@ -173,7 +190,7 @@ function autopilot(dt){
  if(G.boss&&!foes.length)tx=G.boss.x;
  for(const u of pups){if(u.y>H*.4){tx=u.x;break}}
  let dodge=0;for(const b of ebul){if(b.y<P.y&&P.y-b.y<160&&Math.abs(b.x-P.x)<30)dodge+=b.x<P.x?1:-1}
- P.tx=clamp(tx+dodge*60,22,W-22);P.ty=H-150;
+ P.tx=clamp(tx+dodge*60,22,W-22);P.ty=H-150-SAFEB;
 }
 
 /* ---------- cập nhật ---------- */
@@ -188,7 +205,7 @@ function update(dt){
 
  if(AUTO)autopilot(dt);
  const sp=440*dt;if(keys.ArrowLeft||keys.KeyA)P.tx-=sp;if(keys.ArrowRight||keys.KeyD)P.tx+=sp;if(keys.ArrowUp||keys.KeyW)P.ty-=sp;if(keys.ArrowDown||keys.KeyS)P.ty+=sp;
- P.tx=clamp(P.tx,22,W-22);P.ty=clamp(P.ty,H*.35,H-70);
+ P.tx=clamp(P.tx,22,W-22);P.ty=clamp(P.ty,H*.35,maxY());
  const k=Math.min(1,dt*18);P.x+=(P.tx-P.x)*k;P.y+=(P.ty-P.y)*k;
  P.inv=Math.max(0,P.inv-dt);P.shield=Math.max(0,P.shield-dt);
  P.fireT-=dt;if(P.fireT<=0){P.fireT=P.lvl>=3?.12:.14;fire()}
@@ -257,7 +274,7 @@ function drawHUD(){
  panel(W-138,128);txt('MẠNG',W-126,y+15,10,'#7fd8e6','left',700);for(let i=0;i<5;i++){ctx.globalAlpha=i<G.lives?1:.18;txt('♥',W-120+i*22,y+34,19,'#ff4f6d','center',800,i<G.lives?8:0)}ctx.globalAlpha=1;
  const mult=1+Math.min(4,Math.floor(G.combo/8));if(mult>1)txt('COMBO x'+mult,22,y+66,13,'#ffd43b','left',800,8);
  if(G.boss){const B=G.boss,bx=30,by=y+62,bw=W-60;txt('LÕI VIRUS',bx,by+2,10,'#ff8fa3','left',800);rr(bx,by+10,bw,8,4);ctx.fillStyle='rgba(255,79,109,.18)';ctx.fill();rr(bx,by+10,bw*Math.max(0,B.hp/B.max),8,4);ctx.fillStyle='#ff4f6d';ctx.shadowColor='#ff4f6d';ctx.shadowBlur=8;ctx.fill();ctx.shadowBlur=0}
- if(P.lvl>1||P.shield>0){let s='SÚNG '+'▮'.repeat(P.lvl);if(P.shield>0)s+='  KHIÊN '+Math.ceil(P.shield)+'s';txt(s,W/2,H-24,11,'#7dff9b','center',700)}
+ if(P.lvl>1||P.shield>0){let s='SÚNG '+'▮'.repeat(P.lvl);if(P.shield>0)s+='  KHIÊN '+Math.ceil(P.shield)+'s';txt(s,W/2,H-24-SAFEB,11,'#7dff9b','center',700)}
 }
 function drawBanner(){
  const b=G.banner;if(!b)return;const k=Math.min(1,b.t/.18),fade=b.t>b.dur-.35?(b.dur-b.t)/.35:1,y=H*.36;
@@ -275,7 +292,7 @@ function drawTitle(){
  center([['Kéo ngón tay (hoặc chuột, phím mũi tên)',92,13,'#9fd6e0',0,600],['để lái, tàu tự bắn',112,13,'#9fd6e0',0,600]]);
  const y=H/2+150,items=[['puP','Tăng súng'],['puS','Khiên'],['puH','Thêm mạng'],['puB','Bom']];items.forEach(([k,t],i)=>{const x=W/2+(i-1.5)*104;spr(SPR[k],x,y,34,34);txt(t,x,y+28,11,'#cfefff','center',600)});
  if(G.best)txt('KỶ LỤC: '+G.best,W/2,H/2+222,15,'#7dff9b','center',800);
- txt('Thiết kế và ý tưởng: Nguyễn Thanh Nam',W/2,H-30,11,'rgba(207,239,255,.55)','center',600);
+ txt('Thiết kế và ý tưởng: Nguyễn Thanh Nam',W/2,H-30-SAFEB,11,'rgba(207,239,255,.55)','center',600);
 }
 function draw(){
  ctx.setTransform(K,0,0,K,0,0);
@@ -312,7 +329,17 @@ function loop(ts){const dt=Math.min(.033,last?(ts-last)/1000:0);last=ts;update(d
 
 /* ---------- điều khiển ---------- */
 const btnMute=document.getElementById('mute'),btnPause=document.getElementById('pause');
-function syncButtons(){document.getElementById('home').hidden=G.state==='play';btnMute.textContent=muted?'🔇':'🔊';btnPause.hidden=G.state!=='play'&&G.state!=='pause';btnPause.textContent=G.state==='pause'?'▶':'⏸'}
+let wake=null;
+async function wakeOn(){try{if('wakeLock'in navigator&&!wake&&!document.hidden){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null})}}catch{}}
+function wakeOff(){try{wake&&wake.release()}catch{}wake=null}
+const btnFs=document.getElementById('fs'),rot=document.getElementById('rot');
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const STANDALONE=matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches||navigator.standalone===true;
+const TOUCH=matchMedia('(pointer: coarse)').matches;
+btnFs.hidden=!(document.fullscreenEnabled&&TOUCH&&!IOS&&!STANDALONE);
+btnFs.onclick=async e=>{e.stopPropagation();try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen({navigationUI:'hide'});try{await screen.orientation.lock('portrait')}catch{}}}catch{}};
+function checkRot(){const on=TOUCH&&innerWidth>innerHeight*1.05;rot.classList.toggle('on',on);if(on&&G.state==='play')togglePause()}
+function syncButtons(){if(G.state==='play')wakeOn();else wakeOff();document.getElementById('home').hidden=G.state==='play';btnMute.textContent=muted?'🔇':'🔊';btnPause.hidden=G.state!=='play'&&G.state!=='pause';btnPause.textContent=G.state==='pause'?'▶':'⏸'}
 btnMute.onclick=e=>{e.stopPropagation();muted=!muted;try{localStorage.setItem('sbn.mute',muted?'1':'0')}catch{}audio();syncButtons()};
 btnPause.onclick=e=>{e.stopPropagation();togglePause()};
 function togglePause(){if(G.state==='play')G.state='pause';else if(G.state==='pause'){G.state='play';last=0}syncButtons()}
@@ -325,7 +352,7 @@ cv.addEventListener('pointerdown',e=>{
  if(G.state==='pause'){togglePause();return}
  const p=toGame(e);drag={id:e.pointerId,x:p.x,y:p.y};try{cv.setPointerCapture(e.pointerId)}catch{}
 });
-cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||G.state!=='play')return;const p=toGame(e);P.tx=clamp(P.tx+(p.x-drag.x)*1.25,22,W-22);P.ty=clamp(P.ty+(p.y-drag.y)*1.25,H*.35,H-70);drag.x=p.x;drag.y=p.y});
+cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||G.state!=='play')return;const p=toGame(e);P.tx=clamp(P.tx+(p.x-drag.x)*1.25,22,W-22);P.ty=clamp(P.ty+(p.y-drag.y)*1.25,H*.35,maxY());drag.x=p.x;drag.y=p.y});
 const endDrag=e=>{if(drag&&e.pointerId===drag.id)drag=null};
 cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
 addEventListener('keydown',e=>{
@@ -338,6 +365,8 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.state==='play')togglePause()});
+addEventListener('contextmenu',e=>e.preventDefault());
+if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));
 addEventListener('resize',resize);
 
 buildSprites();resize();syncButtons();
