@@ -173,6 +173,8 @@ body.viewing{padding-bottom:0}
 <button type="button" data-v="bday">Sinh nhật</button>
 <button type="button" data-v="val">Valentine</button>
 <button type="button" data-v="w83">8/3</button>
+<button type="button" data-v="moon">Trung thu</button>
+<button type="button" data-v="w2010">20/10</button>
 <button type="button" data-v="tch">20/11</button>
 </div>
 </section>
@@ -2257,6 +2259,353 @@ Object.assign(T,{
    if(land){for(let i=0;i<6;i++){const x=W*(.04+R()*.32),y=H*(.15+R()*.55);butterfly(c,x,y,u*(.06+R()*.04),(R()-.5)*.6,[['#fff0b8','#ffb84a','#d0581a'],['#e8e0ff','#a98aff','#5a3ab0']][i%2])}}}},
 });
 OCC.tch.tpls.push('g4','g5','g6','g7','g8','g9','g10','g11','g12','g13','g14','g15','g16','g17','g18','g19','g20');
+/* ---------- Trung thu & 20/10: bố cục ---------- */
+// ZB: chia thiệp thành vùng chữ (b) và vùng hình (a). bot: hình dưới / trái; top: hình trên / phải; frame, sides: hình ở viền.
+function ZB(W,H,k){const land=W>H*1.2,sq=W===H;
+ if(k==='bot')return land?{b:{x:W*.47,y:H*.1,w:W*.47,h:H*.8},a:{x:0,y:0,w:W*.45,h:H}}:{b:{x:W*.08,y:H*.05,w:W*.84,h:H*(sq?.38:.42)},a:{x:0,y:H*(sq?.45:.5),w:W,h:H*(sq?.55:.5)}};
+ if(k==='top')return land?{b:{x:W*.06,y:H*.1,w:W*.47,h:H*.8},a:{x:W*.55,y:0,w:W*.45,h:H}}:{b:{x:W*.08,y:H*(sq?.47:.5),w:W*.84,h:H*(sq?.48:.45)},a:{x:0,y:0,w:W,h:H*(sq?.45:.48)}};
+ if(k==='frame')return land?{b:{x:W*.24,y:H*.17,w:W*.52,h:H*.66},a:null}:{b:{x:W*.17,y:H*.19,w:W*.66,h:H*.62},a:null};
+ return land?{b:{x:W*.28,y:H*.12,w:W*.44,h:H*.76},a:null}:{b:{x:W*.2,y:H*.14,w:W*.6,h:H*.72},a:null};
+}
+const AC=a=>({x:a.x+a.w/2,y:a.y+a.h/2,s:Math.min(a.w,a.h)});
+function TP(name,font,title,ink,acc,head,shadow,fx,zone,fn){return{name,font,title,ink,acc,head,shadow,fx,box:(W,H)=>ZB(W,H,zone).b,draw(c,W,H,u,R){const z=ZB(W,H,zone);fn(c,W,H,u,R,z.a,z.b,W>H*1.2)}}}
+const outBox=(x,y,b,m)=>x<b.x-m||x>b.x+b.w+m||y<b.y-m||y>b.y+b.h+m;
+function stars(c,x0,y0,w,h,n,R,col='#fff'){for(let i=0;i<n;i++){c.globalAlpha=.35+R()*.65;dot(c,x0+R()*w,y0+R()*h,(.6+R()*1.6)*Math.max(w,h)/900,col)}c.globalAlpha=1}
+function bgV(c,W,H,cols){c.fillStyle=lin(c,0,0,0,H,cols);c.fillRect(0,0,W,H)}
+
+/* ---------- Trung thu: hình vẽ ---------- */
+function banyan(c,x,y,s,col){
+ c.fillStyle=col;c.beginPath();c.moveTo(x-s*.08,y);c.quadraticCurveTo(x-s*.03,y-s*.25,x-s*.05,y-s*.42);c.lineTo(x+s*.05,y-s*.42);c.quadraticCurveTo(x+s*.03,y-s*.25,x+s*.1,y);c.closePath();c.fill();
+ for(const[dx,dy,r]of[[0,-.6,.22],[-.22,-.5,.17],[.23,-.52,.18],[-.36,-.4,.12],[.38,-.42,.13],[-.12,-.75,.15],[.13,-.74,.15]]){c.beginPath();c.arc(x+dx*s,y+dy*s,r*s,0,TAU);c.fill()}
+ c.strokeStyle=col;c.lineWidth=s*.012;for(let i=-3;i<=3;i++){c.beginPath();c.moveTo(x+i*s*.1,y-s*.42);c.lineTo(x+i*s*.1+s*.01,y-s*.14);c.stroke()}
+}
+function fullMoon(c,x,y,r,tree){
+ glow(c,x,y,r*2.3,'rgba(255,232,160,.28)');glow(c,x,y,r*1.45,'rgba(255,240,200,.4)');
+ dot(c,x,y,r,rad(c,x,y,r*.05,r,['#fffbe6','#ffe9a3','#f0c25a'],x-r*.3,y-r*.3));
+ c.save();c.beginPath();c.arc(x,y,r,0,TAU);c.clip();
+ for(const[dx,dy,k]of[[-.35,-.2,.16],[.3,.25,.2],[.1,-.45,.1],[-.2,.4,.12],[.52,-.15,.08]]){c.globalAlpha=.16;dot(c,x+dx*r,y+dy*r,k*r,'#c08a30')}
+ c.globalAlpha=1;if(tree)banyan(c,x-r*.05,y+r*.66,r*.95,'rgba(170,118,40,.5)');c.restore();
+}
+function starLantern(c,x,y,s,cols,a=0,stick=0){
+ c.save();c.translate(x,y);
+ if(stick){c.strokeStyle='#7a4e28';c.lineWidth=s*.06;c.lineCap='round';c.beginPath();c.moveTo(0,0);c.lineTo(stick*.32,stick);c.stroke()}
+ glow(c,0,0,s*1.6,'rgba(255,190,80,.38)');c.rotate(a);
+ const p=[];for(let i=0;i<10;i++){const q=-PI/2+i*PI/5,rr=i%2?s*.42:s;p.push([Math.cos(q)*rr,Math.sin(q)*rr])}
+ c.beginPath();p.forEach(([px,py],i)=>i?c.lineTo(px,py):c.moveTo(px,py));c.closePath();c.fillStyle=rad(c,0,0,s*.05,s,cols);c.fill();
+ c.strokeStyle='#ffe08a';c.lineWidth=s*.04;c.lineJoin='round';c.stroke();
+ c.lineWidth=s*.022;c.strokeStyle='rgba(255,236,170,.75)';for(let i=0;i<10;i+=2){c.beginPath();c.moveTo(0,0);c.lineTo(p[i][0],p[i][1]);c.stroke()}
+ dot(c,0,0,s*.13,'rgba(255,250,215,.92)');
+ for(const i of[4,6]){const[px,py]=p[i];c.strokeStyle=cols[2];c.lineWidth=s*.022;for(let k=-2;k<=2;k++){c.beginPath();c.moveTo(px,py);c.lineTo(px+k*s*.03,py+s*.32);c.stroke()}dot(c,px,py,s*.05,'#ffd54a')}
+ c.restore();
+}
+function paperLantern(c,x,y,s,cols,lineTop){
+ if(lineTop!=null){c.strokeStyle='#c9a24a';c.lineWidth=s*.035;c.beginPath();c.moveTo(x,lineTop);c.lineTo(x,y-s*.6);c.stroke()}
+ glow(c,x,y,s*1.6,cols[3]||'rgba(255,140,60,.33)');
+ c.beginPath();c.ellipse(x,y,s*.62,s*.55,0,0,TAU);c.fillStyle=rad(c,x,y,s*.05,s*.72,cols.slice(0,3),x-s*.18,y-s*.15);c.fill();
+ c.strokeStyle='rgba(60,0,0,.22)';c.lineWidth=s*.025;for(const k of[.3,.64]){c.beginPath();c.ellipse(x,y,s*.62*k,s*.55,0,0,TAU);c.stroke()}
+ c.fillStyle='#e7b54c';c.fillRect(x-s*.28,y-s*.62,s*.56,s*.13);c.fillRect(x-s*.28,y+s*.49,s*.56,s*.13);
+ c.strokeStyle='#e8b84f';c.lineWidth=s*.028;for(let i=-3;i<=3;i++){c.beginPath();c.moveTo(x+i*s*.04,y+s*.62);c.lineTo(x+i*s*.06,y+s*1.1);c.stroke()}
+}
+function carpLantern(c,x,y,s,a,cols){
+ c.save();c.translate(x,y);c.rotate(a);glow(c,0,0,s*1.25,'rgba(255,150,60,.35)');
+ c.fillStyle=cols[1];c.beginPath();c.moveTo(-s*.45,0);c.quadraticCurveTo(-s*.7,-s*.36,-s*.92,-s*.3);c.quadraticCurveTo(-s*.72,0,-s*.92,s*.3);c.quadraticCurveTo(-s*.7,s*.36,-s*.45,0);c.fill();
+ c.beginPath();c.moveTo(-s*.02,-s*.2);c.quadraticCurveTo(-s*.14,-s*.44,-s*.32,-s*.42);c.quadraticCurveTo(-s*.26,-s*.28,-s*.2,-s*.18);c.fill();
+ c.beginPath();c.moveTo(s*.04,s*.2);c.quadraticCurveTo(-s*.06,s*.4,-s*.22,s*.38);c.quadraticCurveTo(-s*.16,s*.26,-s*.1,s*.18);c.fill();
+ c.beginPath();c.moveTo(s*.56,0);c.bezierCurveTo(s*.46,-s*.3,-s*.26,-s*.3,-s*.5,0);c.bezierCurveTo(-s*.26,s*.3,s*.46,s*.3,s*.56,0);c.fillStyle=rad(c,s*.08,-s*.06,s*.04,s*.56,cols);c.fill();
+ c.save();c.clip();c.strokeStyle='rgba(255,240,200,.5)';c.lineWidth=s*.016;for(let i=0;i<6;i++)for(let j=-3;j<=3;j++){c.beginPath();c.arc(s*.28-i*s*.12,j*s*.1+(i%2)*s*.05,s*.065,PI*.5,PI*1.5);c.stroke()}c.restore();
+ dot(c,s*.37,-s*.06,s*.05,'#fff');dot(c,s*.38,-s*.06,s*.025,'#222');
+ c.strokeStyle='#ffd54a';c.lineWidth=s*.02;c.beginPath();c.moveTo(s*.52,s*.05);c.quadraticCurveTo(s*.66,s*.15,s*.62,s*.3);c.stroke();
+ c.restore();
+}
+function mooncake(c,x,y,r,tilt=.62){
+ if(tilt<1){c.beginPath();c.ellipse(x,y+r*tilt*.45,r*1.04,r*.3,0,0,TAU);c.fillStyle='rgba(60,30,0,.18)';c.fill()}
+ c.save();c.translate(x,y);
+ const sc=(oy,fill)=>{c.beginPath();for(let i=0;i<=168;i++){const a=i/168*TAU,rr=r*(.92+.08*Math.abs(Math.cos(a*6)));c.lineTo(Math.cos(a)*rr,oy+Math.sin(a)*rr*tilt)}c.closePath();c.fillStyle=fill;c.fill()};
+ if(tilt<1)sc(r*.2,'#8a4a14');
+ sc(0,rad(c,0,0,r*.05,r,['#ffd98a','#e0a048','#b06a22'],-r*.3,-r*.25*tilt));
+ c.scale(1,tilt);c.strokeStyle='rgba(120,60,10,.55)';c.lineWidth=r*.035;
+ c.beginPath();c.arc(0,0,r*.68,0,TAU);c.stroke();
+ for(let i=0;i<8;i++){const a=i/8*TAU;c.beginPath();c.ellipse(Math.cos(a)*r*.38,Math.sin(a)*r*.38,r*.16,r*.07,a,0,TAU);c.stroke()}
+ c.beginPath();c.arc(0,0,r*.13,0,TAU);c.stroke();
+ for(let i=0;i<24;i++){const a=i/24*TAU;dot(c,Math.cos(a)*r*.8,Math.sin(a)*r*.8,r*.018,'rgba(120,60,10,.5)')}
+ c.restore();
+}
+function rabbit(c,x,y,s,dir=1,col='#ffffff',sh='#e6dcf0'){
+ c.save();c.translate(x,y);c.scale(dir,1);
+ dot(c,-s*.33,-s*.2,s*.1,col);
+ c.beginPath();c.ellipse(0,-s*.3,s*.34,s*.3,0,0,TAU);c.fillStyle=col;c.fill();
+ c.globalAlpha=.55;c.beginPath();c.ellipse(-s*.06,-s*.2,s*.22,s*.15,0,0,TAU);c.fillStyle=sh;c.fill();c.globalAlpha=1;
+ c.beginPath();c.ellipse(s*.2,-s*.03,s*.14,s*.055,0,0,TAU);c.fillStyle=col;c.fill();
+ for(const[dx,a]of[[.18,-.3],[.34,.12]]){c.save();c.translate(s*dx,-s*.74);c.rotate(a);c.beginPath();c.ellipse(0,-s*.18,s*.065,s*.21,0,0,TAU);c.fillStyle=col;c.fill();c.beginPath();c.ellipse(0,-s*.18,s*.03,s*.14,0,0,TAU);c.fillStyle='#ffc2d4';c.fill();c.restore()}
+ dot(c,s*.28,-s*.62,s*.2,col);
+ dot(c,s*.37,-s*.65,s*.028,'#3a2a3a');dot(c,s*.47,-s*.58,s*.022,'#ff8fab');c.globalAlpha=.5;dot(c,s*.33,-s*.55,s*.04,'#ffb3c6');c.globalAlpha=1;
+ c.restore();
+}
+function lionHead(c,x,y,s){
+ const M=['#ff5d73','#ffc531','#36c2b4','#5b7cfa','#ffffff'];c.lineCap='round';
+ for(let i=0;i<28;i++){const a=PI*.9+i/27*PI*1.2;c.strokeStyle=M[i%5];c.lineWidth=s*.075;c.beginPath();c.moveTo(x+Math.cos(a)*s*.4,y+Math.sin(a)*s*.36);c.lineTo(x+Math.cos(a)*s*.64,y+Math.sin(a)*s*.58);c.stroke()}
+ c.beginPath();c.ellipse(x,y,s*.47,s*.41,0,0,TAU);c.fillStyle=rad(c,x,y,s*.05,s*.5,['#ff7a4a','#e3261f','#8a0a0a'],x-s*.1,y-s*.15);c.fill();
+ c.beginPath();c.moveTo(x-s*.06,y-s*.38);c.quadraticCurveTo(x,y-s*.66,x+s*.06,y-s*.38);c.fillStyle='#ffd54a';c.fill();
+ dot(c,x,y-s*.23,s*.075,'#e8f4ff');c.strokeStyle='#ffd54a';c.lineWidth=s*.022;c.beginPath();c.arc(x,y-s*.23,s*.075,0,TAU);c.stroke();
+ for(const d of[-1,1]){dot(c,x+d*s*.18,y-s*.05,s*.105,'#fff');dot(c,x+d*s*.18,y-s*.04,s*.058,'#1a1a1a');dot(c,x+d*s*.16,y-s*.07,s*.02,'#fff');c.strokeStyle='#1a1a1a';c.lineWidth=s*.032;c.beginPath();c.arc(x+d*s*.18,y-s*.09,s*.14,PI*1.15,PI*1.85);c.stroke()}
+ dot(c,x,y+s*.1,s*.075,'#ffd54a');
+ c.beginPath();c.moveTo(x-s*.28,y+s*.2);c.quadraticCurveTo(x,y+s*.46,x+s*.28,y+s*.2);c.quadraticCurveTo(x,y+s*.3,x-s*.28,y+s*.2);c.fillStyle='#fff';c.fill();
+ c.strokeStyle='#fff';c.lineWidth=s*.03;for(let i=-4;i<=4;i++){c.beginPath();c.moveTo(x+i*s*.05,y+s*.34);c.quadraticCurveTo(x+i*s*.07,y+s*.46,x+i*s*.06,y+s*.56);c.stroke()}
+ for(const d of[-1,1]){c.globalAlpha=.7;dot(c,x+d*s*.33,y+s*.1,s*.055,'#ffc531');c.globalAlpha=1}
+}
+function pomelo(c,x,y,r){
+ dot(c,x,y,r,rad(c,x,y,r*.05,r,['#e8f5a0','#a8cf4a','#5a8a22'],x-r*.35,y-r*.35));
+ for(let i=0;i<30;i++){const a=i*2.4,q=r*.85*Math.sqrt((i+.5)/30);c.globalAlpha=.25;dot(c,x+Math.cos(a)*q,y+Math.sin(a)*q,r*.025,'#3a6a12')}c.globalAlpha=1;
+ c.strokeStyle='#5a3a1a';c.lineWidth=r*.06;c.beginPath();c.moveTo(x,y-r*.95);c.lineTo(x+r*.05,y-r*1.12);c.stroke();
+ leaf(c,x+r*.04,y-r*1.08,r*.5,-.5,'#4f9a4e','#2f6e34');leaf(c,x,y-r*1.05,r*.42,PI+.6,'#5aa648','#3a7a2c');
+}
+function persimmon(c,x,y,r){
+ c.beginPath();c.ellipse(x,y,r,r*.85,0,0,TAU);c.fillStyle=rad(c,x,y,r*.05,r,['#ffc070','#ff8a2a','#c84a0a'],x-r*.3,y-r*.3);c.fill();
+ for(let i=0;i<4;i++){const a=-PI/2+i*PI/2+.4;c.beginPath();c.ellipse(x+Math.cos(a)*r*.18,y-r*.72+Math.sin(a)*r*.1,r*.22,r*.08,a,0,TAU);c.fillStyle='#3f7a2a';c.fill()}
+ dot(c,x,y-r*.74,r*.07,'#5a3a1a');
+}
+function kid(c,x,y,h,col,dir=1){
+ c.fillStyle=col;dot(c,x,y-h*.86,h*.12,col);
+ c.beginPath();c.moveTo(x-h*.14,y-h*.32);c.lineTo(x-h*.09,y-h*.72);c.lineTo(x+h*.09,y-h*.72);c.lineTo(x+h*.14,y-h*.32);c.closePath();c.fill();
+ c.fillRect(x-h*.09,y-h*.34,h*.07,h*.34);c.fillRect(x+h*.02,y-h*.34,h*.07,h*.34);
+ c.strokeStyle=col;c.lineWidth=h*.055;c.lineCap='round';const hx=x+dir*h*.2,hy=y-h*.5;c.beginPath();c.moveTo(x+dir*h*.06,y-h*.66);c.lineTo(hx,hy);c.stroke();
+ c.lineWidth=h*.022;c.strokeStyle='#8a5a2a';const tx=hx+dir*h*.22,ty=hy-h*.5;c.beginPath();c.moveTo(hx,hy);c.lineTo(tx,ty);c.stroke();return[tx,ty];
+}
+function lanternLine(c,x,y,s,col){c.save();c.strokeStyle=col;c.lineWidth=s*.035;c.lineJoin='round';
+ c.beginPath();c.moveTo(x,y-s*1.1);c.lineTo(x,y-s*.6);c.stroke();c.beginPath();c.ellipse(x,y,s*.62,s*.55,0,0,TAU);c.stroke();
+ for(const k of[.32,.66]){c.beginPath();c.ellipse(x,y,s*.62*k,s*.55,0,0,TAU);c.stroke()}
+ c.strokeRect(x-s*.28,y-s*.64,s*.56,s*.1);c.strokeRect(x-s*.28,y+s*.54,s*.56,s*.1);
+ for(let i=-2;i<=2;i++){c.beginPath();c.moveTo(x+i*s*.05,y+s*.64);c.lineTo(x+i*s*.07,y+s*1.05);c.stroke()}c.restore()}
+function cuoi(c,x,y,s,col){c.fillStyle=col;dot(c,x,y-s*.62,s*.13,col);
+ c.beginPath();c.moveTo(x-s*.18,y-s*.48);c.quadraticCurveTo(x-s*.26,y-s*.15,x-s*.12,y);c.lineTo(x+s*.4,y);c.quadraticCurveTo(x+s*.36,y-s*.12,x+s*.12,y-s*.14);c.quadraticCurveTo(x+s*.14,y-s*.4,x+s*.06,y-s*.5);c.closePath();c.fill();
+ c.strokeStyle=col;c.lineWidth=s*.05;c.lineCap='round';c.beginPath();c.moveTo(x+s*.02,y-s*.42);c.lineTo(x+s*.22,y-s*.26);c.stroke()}
+
+/* ---------- 20/10: hình vẽ ---------- */
+function lotus(c,x,y,r,cols=['#fff2f6','#ff9ec0','#d63a72']){
+ const pet=(a,len,w,cl)=>{c.save();c.translate(x,y);c.rotate(a);c.beginPath();c.moveTo(0,0);c.bezierCurveTo(-w,-len*.35,-w*.6,-len*.85,0,-len);c.bezierCurveTo(w*.6,-len*.85,w,-len*.35,0,0);c.fillStyle=lin(c,0,-len,0,0,cl);c.fill();c.strokeStyle='rgba(170,30,80,.22)';c.lineWidth=r*.015;c.stroke();c.restore()};
+ const back=[cols[2],cols[1],cols[0]];
+ for(const a of[-1.3,1.3,-.9,.9])pet(a,r*.88,r*.3,back);
+ for(const a of[-.48,.48])pet(a,r*1.0,r*.34,back);
+ pet(0,r*1.06,r*.36,back);
+ for(const a of[-.22,.22])pet(a,r*.62,r*.3,[cols[1],cols[0]]);
+ c.beginPath();c.ellipse(x,y-r*.05,r*.2,r*.07,0,0,TAU);c.fillStyle='#ffd54a';c.fill();
+}
+function lotusBud(c,x,y,r,cols=['#ffd6e4','#f06a9a','#c2185b']){c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x-r*.55,y-r*.4,x-r*.2,y-r*.9,x,y-r*1.15);c.bezierCurveTo(x+r*.2,y-r*.9,x+r*.55,y-r*.4,x,y);c.fillStyle=lin(c,0,y-r*1.15,0,y,[cols[2],cols[1],cols[0]]);c.fill();c.strokeStyle='rgba(150,20,70,.3)';c.lineWidth=r*.03;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x-r*.1,y-r*.6,x,y-r*1.1);c.stroke()}
+function pad(c,x,y,r,k=.38){c.save();c.translate(x,y);c.scale(1,k);c.beginPath();c.moveTo(0,0);c.arc(0,0,r,.25,TAU-.25);c.closePath();c.fillStyle=rad(c,0,0,r*.1,r,['#8fd07a','#4f9a4e','#2f6e34']);c.fill();c.strokeStyle='rgba(255,255,255,.22)';c.lineWidth=r*.03;for(let i=1;i<8;i++){const b=.25+i*(TAU-.5)/8;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(b)*r*.9,Math.sin(b)*r*.9);c.stroke()}c.restore()}
+function stem(c,x0,y0,x1,y1,w,col='#4f8a3e'){c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(x0,y0);c.quadraticCurveTo((x0+x1)/2+(x1-x0)*.2,(y0+y1)/2,x1,y1);c.stroke()}
+function nonLa(c,x,y,w,a=0){c.save();c.translate(x,y);c.rotate(a);
+ c.beginPath();c.moveTo(-w/2,0);c.quadraticCurveTo(0,w*.09,w/2,0);c.lineTo(0,-w*.42);c.closePath();c.fillStyle=lin(c,-w/2,0,w/2,0,['#f9e6b0','#e8c070','#b88a3a']);c.fill();
+ c.strokeStyle='rgba(120,80,20,.35)';c.lineWidth=w*.006;for(let i=1;i<7;i++){const k=i/7;c.beginPath();c.moveTo(-w/2*k,-w*.42*(1-k));c.quadraticCurveTo(0,-w*.42*(1-k)+w*.09*k,w/2*k,-w*.42*(1-k));c.stroke()}
+ c.restore()}
+function aoDai(c,x,y,h,cols,dir=1){
+ const[A,B,D]=cols;c.save();c.translate(x,y);c.scale(dir,1);
+ c.fillStyle='#1e1414';c.beginPath();c.ellipse(-h*.01,-h*.76,h*.042,h*.15,0,0,TAU);c.fill();
+ c.fillStyle='#fbf7f2';c.beginPath();c.moveTo(-h*.055,-h*.58);c.lineTo(h*.055,-h*.58);c.lineTo(h*.075,0);c.lineTo(h*.01,0);c.lineTo(0,-h*.3);c.lineTo(-h*.01,0);c.lineTo(-h*.075,0);c.closePath();c.fill();
+ c.beginPath();c.moveTo(-h*.05,-h*.6);c.quadraticCurveTo(-h*.18,-h*.3,-h*.3,-h*.05);c.lineTo(-h*.1,-h*.07);c.quadraticCurveTo(-h*.06,-h*.35,h*.02,-h*.58);c.closePath();c.fillStyle=D;c.fill();
+ c.beginPath();c.moveTo(-h*.072,-h*.82);c.quadraticCurveTo(-h*.085,-h*.7,-h*.05,-h*.6);c.lineTo(h*.05,-h*.6);c.quadraticCurveTo(h*.085,-h*.7,h*.072,-h*.82);c.closePath();c.fillStyle=lin(c,-h*.08,0,h*.08,0,[A,B,D]);c.fill();
+ c.beginPath();c.moveTo(-h*.05,-h*.6);c.quadraticCurveTo(-h*.01,-h*.3,h*.13,-h*.06);c.lineTo(h*.26,-h*.12);c.quadraticCurveTo(h*.1,-h*.33,h*.05,-h*.6);c.closePath();c.fillStyle=lin(c,0,-h*.6,0,0,[B,A]);c.fill();
+ c.strokeStyle=B;c.lineWidth=h*.034;c.lineCap='round';for(const d of[-1,1]){c.beginPath();c.moveTo(d*h*.068,-h*.8);c.quadraticCurveTo(d*h*.1,-h*.68,d*h*.06,-h*.56);c.stroke()}
+ c.fillStyle='#f1c9a5';c.fillRect(-h*.015,-h*.865,h*.03,h*.05);dot(c,0,-h*.9,h*.048,'#f1c9a5');
+ nonLa(c,0,-h*.925,h*.27,-.08);
+ c.restore();
+}
+function silk(c,W,y,amp,h,cols,ph=0){c.beginPath();c.moveTo(0,y);for(let i=0;i<=40;i++){const x=W*i/40;c.lineTo(x,y+Math.sin(i/40*TAU*1.2+ph)*amp)}for(let i=40;i>=0;i--){const x=W*i/40;c.lineTo(x,y+h+Math.sin(i/40*TAU*1.2+ph+.6)*amp)}c.closePath();c.fillStyle=lin(c,0,y-amp,0,y+h+amp,cols);c.fill()}
+function bigText(c,t,x,y,sz,cols,font='800 '){c.save();c.font=font+sz+'px "Playfair Display",serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle=lin(c,0,y-sz/2,0,y+sz/2,cols);c.shadowColor='rgba(120,20,60,.25)';c.shadowBlur=sz*.08;c.shadowOffsetY=sz*.03;c.fillText(t,x,y);c.restore()}
+function roseCluster(c,x,y,s,R,n=7){for(let i=0;i<n+4;i++)leaf(c,x+(R()-.5)*s*.9,y+(R()-.5)*s*.5,s*(.16+R()*.08),R()*TAU,'#4f9a4e','#2f6e34');for(let i=0;i<n;i++){const a=i/n*TAU+R(),d=i?s*(.18+R()*.16):0;rose(c,x+Math.cos(a)*d,y+Math.sin(a)*d*.7,s*(.1+R()*.04),R)}}
+const LOT=[['#fff2f6','#ff9ec0','#d63a72'],['#ffffff','#ffe0ec','#f08aae'],['#fff6fa','#ffb8d2','#e85a90']];
+
+/* ---------- Trung thu: 20 mẫu ---------- */
+const NIGHT=['#07122e','#142a66','#24307a'];
+Object.assign(T,{
+ m1:TP('Trăng rằm','Great Vibes','Trung thu an lành','#f3f1ff','#ffd36b','#ffe9a8','rgba(0,0,30,.55)','lanterns','top',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,NIGHT);stars(c,0,0,W,H,140,R);const o=AC(a);fullMoon(c,o.x,o.y,o.s*.34,1);
+  cloud(c,o.x-o.s*.42,o.y+o.s*.3,o.s*.3,'rgba(30,50,120,.9)','rgba(255,220,140,.5)');cloud(c,o.x+o.s*.4,o.y+o.s*.2,o.s*.24,'rgba(30,50,120,.9)','rgba(255,220,140,.5)')}),
+ m2:TP('Đèn ông sao','Lobster','Rước đèn\nđêm rằm','#f5f0ff','#ffd36b','#ffe08a','rgba(0,0,30,.5)','lanterns','bot',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#0a1236','#2a1a5a','#4a1f62']);stars(c,0,0,W,H,120,R);const o=AC(a),s=o.s*.17;
+  const C=[['#fff3b0','#ffcf3a','#e0661a'],['#ffd0d8','#ff4d6d','#a3122a'],['#d8f0ff','#4aa8ff','#1a4aa8']];
+  const P=land?[[.3,.3],[.62,.48],[.36,.7]]:[[.22,.38],[.5,.26],[.78,.4]];
+  P.forEach(([px,py],i)=>starLantern(c,a.x+a.w*px,a.y+a.h*py,s,C[i],(i-1)*.18,a.y+a.h-(a.y+a.h*py)))}),
+ m3:TP('Lồng đèn đỏ','Playfair Display','Vui đón\ntrăng rằm','#fff1dc','#ffd36b','#ffd36b','rgba(40,0,0,.5)','sparkle','top',(c,W,H,u,R,a,b,land)=>{
+  c.fillStyle=rad(c,W/2,H*.4,u*.1,Math.max(W,H)*.8,['#7a1a12','#4a0c0a','#250404']);c.fillRect(0,0,W,H);
+  const n=land?4:5,y0=a.y+a.h*.06;c.strokeStyle='#c9a24a';c.lineWidth=u*.006;c.beginPath();c.moveTo(a.x,y0);c.quadraticCurveTo(a.x+a.w/2,y0+a.h*.16,a.x+a.w,y0);c.stroke();
+  const CL=[['#ffb070','#e3261f','#7d0909'],['#ffe9a0','#ffb21a','#b35a00'],['#ffb070','#e3261f','#7d0909']];
+  for(let i=0;i<n;i++){const t=(i+.5)/n,x=a.x+a.w*t,ly=y0+a.h*.16*4*t*(1-t),s=Math.min(a.w/n*.42,a.h*.2),y=ly+s*.62+a.h*(.12+((i*7)%3)*.1);paperLantern(c,x,y,s,CL[i%3],ly)}}),
+ m4:TP('Bánh nướng','Dancing Script','Bánh tròn\ntrăng sáng','#4a2a12','#b5651d','#8a3c12','','petalY','bot',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#fff8ea','#fbe7c2','#f2cf96']);for(let i=0;i<8;i++){c.globalAlpha=.25;dot(c,R()*W,R()*H,u*(.05+R()*.1),'#fff')}c.globalAlpha=1;
+  const o=AC(a),s=o.s,by=a.y+a.h*.8;c.beginPath();c.ellipse(o.x,by,s*.46,s*.11,0,0,TAU);c.fillStyle='#fff';c.fill();c.strokeStyle='#d9b27a';c.lineWidth=s*.01;c.stroke();
+  teapot(c,o.x-s*.34,by-s*.02,s*.34);mooncake(c,o.x+s*.02,by-s*.2,s*.15);mooncake(c,o.x-s*.1,by-s*.01,s*.14);mooncake(c,o.x+s*.16,by,s*.13);teacup(c,o.x+s*.38,by+s*.04,s*.14)}),
+ m5:TP('Thỏ ngọc','Pacifico','Thỏ ngọc\nchúc Trung thu','#f7f0ff','#ffd6e8','#fff3c4','rgba(20,0,40,.5)','lanterns','top',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#1a0a3a','#3a1a6a','#5a2a7a']);stars(c,0,0,W,H,110,R);const o=AC(a);fullMoon(c,o.x,o.y-o.s*.04,o.s*.36,0);
+  cloud(c,o.x+o.s*.05,o.y+o.s*.3,o.s*.4,'#f4ecff','rgba(150,120,200,.6)');rabbit(c,o.x-o.s*.02,o.y+o.s*.24,o.s*.3,1)}),
+ m6:TP('Đèn cá chép','Charm','Trung thu\nđoàn viên','#eafcff','#ffc76b','#ffd98a','rgba(0,20,30,.5)','lanterns','sides',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#041f28','#0a3a46','#0f4e58']);stars(c,0,0,W,H,90,R);const s=u*(land?.15:.13),xs=land?[W*.13,W*.87]:[W*.1,W*.9];
+  const C=[['#fff0b0','#ff8a2a','#b83a0a'],['#ffe0e6','#ff4d6d','#9a0f2a']];
+  xs.forEach((x,k)=>{for(const[t,j]of[[.3,0],[.72,1]]){const y=H*t+(k?H*.06:0);c.strokeStyle='rgba(255,220,150,.5)';c.lineWidth=u*.003;c.beginPath();c.moveTo(x,0);c.lineTo(x,y-s*.6);c.stroke();carpLantern(c,x,y,s,-PI/2,C[(k+j)%2])}})}),
+ m7:TP('Múa lân','Lobster','Tùng rinh rinh\nTrung thu vui','#fff3dc','#ffd54a','#ffd54a','rgba(60,0,0,.5)','party','bot',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#c0141f','#8a0a16','#5a0410']);for(let i=0;i<60;i++){c.globalAlpha=.5;star(c,R()*W,R()*H,u*(.006+R()*.01),'#ffd54a',4,.3)}c.globalAlpha=1;
+  const o=AC(a),s=o.s;lionHead(c,land?o.x:o.x-s*.18,land?o.y-s*.2:o.y,s*(land?.44:.62));drum(c,land?o.x:o.x+s*.36,land?o.y+s*.44:o.y+s*.22,s*(land?.13:.16))}),
+ m8:TP('Phố đèn','Dancing Script','Đêm hội\ntrăng rằm','#fff4e0','#ffcf5a','#ffe3a0','rgba(0,0,30,.55)','lanterns','frame',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#0a1030','#1a1a48','#2a1440']);stars(c,0,0,W,H,80,R);
+  const CL=[['#ffb070','#e3261f','#7d0909'],['#fff0a0','#ffb21a','#b35a00'],['#c8f0ff','#2a9ad8','#0a4a7a']],top=b.y*.9;
+  for(const[y0,sag,n]of[[top*.08,top*.35,land?9:6]]){c.strokeStyle='rgba(255,220,150,.6)';c.lineWidth=u*.004;c.beginPath();c.moveTo(0,y0);c.quadraticCurveTo(W/2,y0+sag*2,W,y0);c.stroke();
+   for(let i=0;i<n;i++){const t=(i+.5)/n,x=W*t,ly=y0+sag*2*2*t*(1-t),s=Math.min(top*.32,W/n*.34);paperLantern(c,x,ly+s*.7,s,CL[i%3],ly)}}
+  const by=b.y+b.h,bh=H-by,n=land?7:5;for(let i=0;i<n;i++){const x=W*(i+.5)/n,s=Math.min(bh*.34,W/n*.32);i%2?carpLantern(c,x,by+bh*.55,s*1.2,(R()-.5)*.3,['#fff0b0','#ff8a2a','#b83a0a']):starLantern(c,x,by+bh*.5,s,['#fff3b0','#ffcf3a','#e0661a'],(R()-.5)*.4)}}),
+ m9:TP('Trà ngắm trăng','Playfair Display','Thưởng trà\nngắm trăng','#f4efe6','#ffcf8a','#ffe3b0','rgba(0,0,0,.45)','lanterns','bot',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#101a3a','#2a2a5a','#6a3a5a']);stars(c,0,0,W,H*.6,90,R);const o=AC(a),s=o.s;
+  fullMoon(c,land?a.x+a.w*.62:a.x+a.w*.8,land?a.y+a.h*.25:a.y+a.h*.25,s*.15,0);
+  const ty=a.y+a.h*(land?.78:.82);c.fillStyle=lin(c,0,ty,0,H,['#5a3420','#3a2014']);c.fillRect(0,ty,W,H-ty);c.fillStyle='#7a4a2a';c.fillRect(0,ty,W,s*.02);
+  teapot(c,o.x-s*.24,ty+s*.01,s*.4);teacup(c,o.x+s*.06,ty+s*.01,s*.13);teacup(c,o.x+s*.22,ty+s*.01,s*.13);c.beginPath();c.ellipse(o.x+s*.39,ty+s*.005,s*.1,s*.025,0,0,TAU);c.fillStyle='#f4efe6';c.fill();mooncake(c,o.x+s*.39,ty-s*.035,s*.075)}),
+ m10:TP('Hồ sen trăng','Great Vibes','Rằm tháng Tám','#f0f4ff','#ffd98a','#ffeab0','rgba(0,10,30,.55)','sparkle','top',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#081430','#12285a','#0a1a38']);stars(c,a.x,a.y,a.w,a.h*.6,70,R);const o=AC(a),s=o.s,hy=a.y+a.h*.78;
+  fullMoon(c,o.x,a.y+a.h*.38,s*.24,0);c.fillStyle='rgba(6,14,36,.75)';c.fillRect(a.x,hy,a.w,a.y+a.h-hy);
+  for(let i=0;i<7;i++){c.globalAlpha=.55-i*.06;c.fillStyle='#ffe9a3';const w=s*(.3-i*.03);c.fillRect(o.x-w/2,hy+s*.02+i*s*.03,w,s*.008)}c.globalAlpha=1;
+  for(let i=0;i<(land?4:6);i++){const x=a.x+a.w*(.08+i/(land?3:5)*.84),y=hy+s*(.05+R()*.08);pad(c,x,y,s*.08)}
+  lotus(c,a.x+a.w*.2,hy+s*.02,s*.1,LOT[0]);lotus(c,a.x+a.w*.82,hy+s*.04,s*.09,LOT[1]);lotusBud(c,a.x+a.w*.64,hy,s*.07)}),
+ m11:TP('Giấy kraft','Charm','Trung thu\nyêu thương','#4a3420','#a0522d','#7a3a1a','','petalY','frame',(c,W,H,u,R,a,b,land)=>{
+  c.fillStyle='#ead5b0';c.fillRect(0,0,W,H);for(let i=0;i<900;i++){c.globalAlpha=.12;dot(c,R()*W,R()*H,u*.0025,R()<.5?'#a07848':'#fff')}c.globalAlpha=1;
+  frame(c,W,H,u,'rgba(122,58,26,.55)');const s=u*.1;
+  for(const[x,y]of[[b.x*.5,b.y*.62],[W-b.x*.5,b.y*.62]])lanternLine(c,x,y,s*1.1,'#7a3a1a');
+  for(const[x,y,r]of[[W*.5,b.y*.5,s*.8]]){dot(c,x,y,r,'rgba(255,236,190,.6)');c.strokeStyle='#a0522d';c.lineWidth=u*.004;c.beginPath();c.arc(x,y,r,0,TAU);c.stroke()}
+  const by=b.y+b.h+(H-b.y-b.h)*.5;for(let i=0;i<5;i++){const x=W*(.2+i*.15);c.save();c.globalAlpha=.85;starLantern(c,x,by,u*.04,['#fff3d0','#e8b86a','#a0522d'],(i-2)*.2);c.restore()}}),
+ m12:TP('Đèn trời','Lobster','Ước nguyện\nđêm rằm','#fff6ea','#ffcf8a','#ffe1a8','rgba(20,0,20,.55)','lanterns','frame',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#0c0f33','#2a1a4a','#7a3a3a']);stars(c,0,0,W,H*.7,110,R);let k=0;
+  for(let i=0;i<400&&k<(land?16:14);i++){const x=R()*W,y=R()*H,s=u*(.035+R()*.05);if(outBox(x,y,b,s*1.1)&&x>s&&x<W-s&&y>s&&y<H-s){skyLantern(c,x,y,s);k++}}}),
+ m13:TP('Rước đèn','Pacifico','Em rước đèn\nđi chơi','#f4f0ff','#ffd36b','#ffe08a','rgba(0,0,30,.5)','lanterns','bot',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#0a1236','#1a2a6a','#2a2a6a']);stars(c,0,0,W,H*.7,110,R);const o=AC(a),s=o.s;
+  fullMoon(c,a.x+a.w*(land?.25:.15),a.y+a.h*(land?.18:.18),s*.1,0);
+  hills(c,W,H,a.y+a.h*.82,s*.06,'#0a1430',R,4);const n=land?3:4;
+  const C=[['#fff3b0','#ffcf3a','#e0661a'],['#ffd0d8','#ff4d6d','#a3122a'],['#d8f0ff','#4aa8ff','#1a4aa8'],['#e8ffd0','#7ad84a','#2a8a1a']];
+  for(let i=0;i<n;i++){const x=a.x+a.w*(.16+i*(land?.32:.23)),h=s*(.4+(i%2)*.06),[tx,ty]=kid(c,x,a.y+a.h*.86,h,'#060c22',i%2?-1:1);starLantern(c,tx,ty+h*.12,h*.2,C[i%4],(R()-.5)*.4)}}),
+ m14:TP('Mây vàng','Playfair Display','Trung thu\nphú quý','#fff1d6','#f2c45a','#f6cf6a','rgba(50,0,0,.5)','sparkle','frame',(c,W,H,u,R,a,b,land)=>{
+  c.fillStyle=rad(c,W/2,H/2,u*.1,Math.max(W,H)*.75,['#a8141f','#7a0a14','#4a040c']);c.fillRect(0,0,W,H);
+  c.strokeStyle='#e8b84f';c.lineWidth=u*.008;const m=u*.04;c.strokeRect(m,m,W-m*2,H-m*2);c.lineWidth=u*.003;c.strokeRect(m*1.6,m*1.6,W-m*3.2,H-m*3.2);
+  const s=u*.2;for(const[x,y]of[[m*2+s*.4,m*2+s*.25],[W-m*2-s*.4,m*2+s*.25],[m*2+s*.4,H-m*2-s*.25],[W-m*2-s*.4,H-m*2-s*.25]])cloud(c,x,y,s,'rgba(242,196,90,.95)','#a8141f');
+  const mx=W/2,my=b.y*.52,r=Math.min(b.y*.32,u*.09);glow(c,mx,my,r*2.4,'rgba(255,210,120,.3)');dot(c,mx,my,r,lin(c,0,my-r,0,my+r,['#ffe9a3','#e8b84f']));
+  mooncake(c,W/2,b.y+b.h+(H-b.y-b.h)*.42,Math.min((H-b.y-b.h)*.3,u*.08))}),
+ m15:TP('Hoa văn bánh','Dancing Script','Ngọt ngào\nmùa trăng','#fff0d8','#ffc76b','#ffd98a','rgba(30,10,0,.5)','sparkle','top',(c,W,H,u,R,a,b,land)=>{
+  c.fillStyle=rad(c,W/2,H*.3,u*.1,Math.max(W,H)*.9,['#6a3a18','#40200c','#241006']);c.fillRect(0,0,W,H);const o=AC(a);
+  glow(c,o.x,o.y,o.s*.6,'rgba(255,200,110,.3)');mooncake(c,o.x,o.y,o.s*.36,1);
+  for(let i=0;i<14;i++){const q=i/14*TAU;star(c,o.x+Math.cos(q)*o.s*.45,o.y+Math.sin(q)*o.s*.45,o.s*.015,'#ffd98a',4,.3)}}),
+ m16:TP('Mâm cỗ','Charm','Mâm cỗ\nđêm rằm','#4a2616','#c0392b','#a3122a','','petalY','bot',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#fff3e3','#ffe0bc','#f7c68c']);const o=AC(a),s=o.s,ty=a.y+a.h*.74;
+  c.beginPath();c.ellipse(o.x,ty+s*.04,s*.47,s*.13,0,0,TAU);c.fillStyle='#8a1a12';c.fill();c.beginPath();c.ellipse(o.x,ty,s*.45,s*.12,0,0,TAU);c.fillStyle=lin(c,o.x-s*.45,0,o.x+s*.45,0,['#c0392b','#e05a3a','#a3122a']);c.fill();
+  c.strokeStyle='#f2c45a';c.lineWidth=s*.008;c.beginPath();c.ellipse(o.x,ty,s*.4,s*.1,0,0,TAU);c.stroke();
+  pomelo(c,o.x,ty-s*.18,s*.16);persimmon(c,o.x-s*.27,ty-s*.04,s*.08);persimmon(c,o.x+s*.27,ty-s*.04,s*.08);mooncake(c,o.x-s*.12,ty+s*.04,s*.08);mooncake(c,o.x+s*.13,ty+s*.04,s*.08);
+  starLantern(c,a.x+a.w*(land?.18:.12),a.y+a.h*.32,s*.08,['#fff3b0','#ffcf3a','#e0661a'],-.2);starLantern(c,a.x+a.w*(land?.82:.88),a.y+a.h*.26,s*.07,['#ffd0d8','#ff4d6d','#a3122a'],.2)}),
+ m17:TP('Đêm sao tím','Great Vibes','Trăng tròn\nđoàn viên','#f7efff','#ffd6f0','#fff1c4','rgba(20,0,40,.55)','sparkle','top',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#1c0a40','#3a1670','#5a2a8a']);stars(c,0,0,W,H,180,R);const o=AC(a);fullMoon(c,o.x,o.y,o.s*.3,1);
+  for(let i=0;i<3;i++){c.globalAlpha=.75;c.fillStyle='#4a2080';c.beginPath();c.roundRect(o.x-o.s*(.4-i*.1),o.y+o.s*(.05+i*.1),o.s*(.42+i*.08),o.s*.045,o.s*.03);c.fill()}c.globalAlpha=1;
+  for(let i=0;i<5;i++)star(c,a.x+R()*a.w,a.y+R()*a.h*.9,o.s*(.012+R()*.012),'#fff1c4')}),
+ m18:TP('Thỏ & bánh','Pacifico','Trung thu\nthật vui nha','#5a3a4a','#e06a8a','#d0457a','','petalP','bot',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#fff0f4','#ffe2ea','#ffd0dc']);for(let i=0;i<30;i++)star(c,R()*W,R()*H,u*(.006+R()*.008),'#ffffff',4,.35);
+  const o=AC(a),s=o.s;dot(c,a.x+a.w*(land?.7:.78),a.y+a.h*.25,s*.12,'#fff4c0');
+  rabbit(c,o.x-s*.08,a.y+a.h*.88,s*.5,1,'#ffffff','#f0e2ee');mooncake(c,o.x+s*.26,a.y+a.h*.82,s*.13)}),
+ m19:TP('Tối giản','Playfair Display','Tết Trung thu','#eef2ff','#e8c675','#e8c675','','sparkle','frame',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#0b1430','#101c40','#0b1430']);c.strokeStyle='rgba(232,198,117,.55)';c.lineWidth=u*.003;
+  const r=Math.min(b.w,b.h)*.62;c.beginPath();c.arc(W/2,H/2,r,0,TAU);c.stroke();c.beginPath();c.arc(W/2,H/2,r*1.04,0,TAU);c.stroke();
+  for(let i=0;i<24;i++){const x=R()*W,y=R()*H;if(outBox(x,y,b,u*.02))star(c,x,y,u*(.005+R()*.007),'#e8c675',4,.3)}
+  lanternLine(c,W/2,b.y*.55,Math.min(b.y*.26,u*.07),'#e8c675')}),
+ m20:TP('Chú Cuội','Charm','Chị Hằng\nchú Cuội','#f0f6ff','#ffd98a','#ffe9b0','rgba(0,10,30,.55)','lanterns','top',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#06202e','#0e3a52','#123a58']);stars(c,0,0,W,H,120,R);const o=AC(a),r=o.s*.38;fullMoon(c,o.x,o.y,r,0);
+  c.save();c.beginPath();c.arc(o.x,o.y,r,0,TAU);c.clip();banyan(c,o.x+r*.15,o.y+r*.7,r*1.05,'rgba(120,80,30,.6)');cuoi(c,o.x-r*.35,o.y+r*.62,r*.36,'rgba(120,80,30,.65)');c.restore();
+  cloud(c,o.x-r*1.1,o.y+r*.7,r*.6,'rgba(20,60,90,.95)','rgba(255,220,140,.5)')}),
+});
+OCC.moon={name:'Trung thu',tpls:['m1','m2','m3','m4','m5','m6','m7','m8','m9','m10','m11','m12','m13','m14','m15','m16','m17','m18','m19','m20'],ai:'Tết Trung thu (rằm tháng Tám âm lịch)',
+ msgs:['Chúc cả nhà một mùa Trung thu đoàn viên, trăng tròn ấm áp và thật nhiều niềm vui bên nhau.',
+  'Trăng rằm tháng Tám sáng tròn, chúc bạn mọi điều viên mãn, an khang và hạnh phúc.',
+  'Mong mùa trăng này mang đến cho bạn những phút giây bình yên, ngọt ngào như chiếc bánh nướng thơm.',
+  'Chúc các bé Trung thu thật vui, rước đèn thật sáng, phá cỗ thật no và luôn ngoan, khoẻ!']};
+
+/* ---------- 20/10: 20 mẫu ---------- */
+Object.assign(T,{
+ p1:TP('Hồ sen','Dancing Script','Mừng ngày\nPhụ nữ Việt Nam 20/10','#4a2030','#c2185b','#b0124f','','petalP','bot',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#fff6f4','#ffe4ea','#f7cfdc']);const o=AC(a),s=o.s,wy=a.y+a.h*.72;c.fillStyle=lin(c,0,wy,0,H,['rgba(170,225,215,.55)','rgba(110,190,180,.7)']);c.fillRect(0,wy,W,H-wy);
+  for(let i=0;i<6;i++)pad(c,a.x+a.w*(.1+i*.16),wy+s*(.08+(i%2)*.08),s*.12);
+  for(const[px,h,r,k]of[[.24,.3,.16,0],[.52,.46,.2,1],[.8,.32,.15,2]]){const x=a.x+a.w*px,y=wy-s*h;stem(c,x,wy+s*.05,x,y,s*.012);lotus(c,x,y,s*r,LOT[k])}
+  for(const[px,h]of[[.38,.22],[.66,.18]]){const x=a.x+a.w*px,y=wy-s*h;stem(c,x,wy+s*.05,x,y,s*.01);lotusBud(c,x,y,s*.07)}}),
+ p2:TP('Áo dài','Great Vibes','Duyên dáng\náo dài','#3a2228','#b5123f','#9a0f3a','','petalP','bot',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#fff9ee','#fcebd0','#f5d6a8']);const o=AC(a),s=o.s;glow(c,o.x,o.y,s*.6,'rgba(255,255,255,.7)');
+  for(let i=0;i<5;i++){c.globalAlpha=.4;bamboo(c,a.x+a.w*(land?.08:.06)+i*s*.03,a.y+a.h*.05,a.y+a.h,s*.025,R)}c.globalAlpha=1;
+  aoDai(c,o.x,a.y+a.h*.97,a.h*(land?.82:.9),['#ff8aa8','#d61f4f','#8a0a2c']);lotus(c,a.x+a.w*.82,a.y+a.h*.93,s*.09,LOT[0]);lotusBud(c,a.x+a.w*.9,a.y+a.h*.95,s*.06)}),
+ p3:TP('Bó hồng','Lobster','Gửi trao\nyêu thương','#4a1520','#c9184a','#a4133c','','petalP','bot',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#fff3f3','#ffe0e4','#fbc8d0']);const o=AC(a),s=o.s;glow(c,o.x,o.y,s*.6,'rgba(255,255,255,.6)');
+  c.strokeStyle='#3f7a3a';c.lineWidth=s*.014;for(let i=-3;i<=3;i++){c.beginPath();c.moveTo(o.x+i*s*.015,a.y+a.h*.98);c.lineTo(o.x+i*s*.07,o.y-s*.05);c.stroke()}
+  roseCluster(c,o.x,o.y-s*.08,s*.8,R,9);bowRibbon(c,o.x,a.y+a.h*.8,s*.16,'#ff8fab','#d0457a')}),
+ p4:TP('Cúc vàng','Playfair Display','Rạng ngời\n20/10','#4a3410','#c27a00','#a35a00','','petalY','frame',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#fffbea','#fff0c2','#fde3a0']);const s=u*.32;
+  for(const[x,y,a0]of[[0,0,0],[W,0,PI/2],[W,H,PI],[0,H,PI*1.5]]){for(let i=0;i<8;i++)leaf(c,x,y,s*(.5+R()*.3),a0+R()*PI/2,'#5aa648','#3a7a2c');
+   for(let i=0;i<5;i++){const q=a0+(i+.5)/5*PI/2,d=s*(.35+R()*.3);mum(c,x+Math.cos(q)*d,y+Math.sin(q)*d,s*(.14+R()*.06),R()*TAU)}}
+  frame(c,W,H,u,'rgba(194,122,0,.4)')}),
+ p5:TP('Nón lá & sen','Charm','Người phụ nữ\nViệt Nam','#2f3a22','#b5487a','#3a6e2a','','petalP','top',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#f2f7e8','#e6f0d6','#f8f4ea']);const o=AC(a),s=o.s;glow(c,o.x,o.y,s*.55,'rgba(255,255,255,.7)');
+  nonLa(c,o.x,o.y+s*.22,s*.75,-.12);lotus(c,o.x+s*.2,o.y+s*.22,s*.16,LOT[0]);lotus(c,o.x-s*.08,o.y+s*.26,s*.12,LOT[1]);lotusBud(c,o.x+s*.4,o.y+s*.24,s*.08);
+  leaf(c,o.x-s*.3,o.y+s*.24,s*.22,PI+.3,'#7fb58a','#5a9468')}),
+ p6:TP('Số 20/10','Dancing Script','Chúc mừng ngày\ncủa phái đẹp','#3a2440','#c2185b','#8e2c8a','','petalP','top',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#fbf0ff','#f5e0f8','#ffe4ee']);const o=AC(a),s=o.s;glow(c,o.x,o.y,s*.6,'rgba(255,255,255,.7)');
+  bigText(c,'20/10',o.x,o.y,Math.min(s*.36,a.w*.2),['#ff7aa8','#c2185b','#7a1a6a']);
+  const fy=o.y+s*.3;for(let i=0;i<10;i++)leaf(c,o.x+(i-4.5)*s*.1,fy+s*.02,s*.08,i%2?-.6:PI+.6,'#7fb58a','#5a9468');for(let i=0;i<7;i++){const x=o.x+(i-3)*s*.13;i%2?daisy(c,x,fy,s*.05,R()*TAU):rose(c,x,fy,s*.045,R)}
+  for(let i=0;i<3;i++)butterfly(c,o.x+(i-1)*s*.36,o.y-s*.32+(i%2)*s*.05,s*.07,(R()-.5)*.6,[['#ffe0ec','#ff8fab','#c2185b'],['#efe0ff','#b58aff','#6a3fb5']][i%2])}),
+ p7:TP('Mẫu đơn','Great Vibes','Luôn xinh đẹp','#4a2630','#d0463a','#b3164f','','petalP','sides',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#fff8f2','#ffece2','#ffdfd4']);const xs=land?[W*.12,W*.88]:[W*.08,W*.92],s=u*(land?.14:.12);
+  const P=[['#fff0f5','#ffb3c6','#e86a92'],['#fff4ec','#ffb8a0','#e0705a'],['#ffffff','#ffd6e4','#f08aae']];
+  xs.forEach((x,k)=>{for(let i=0;i<4;i++){const y=H*(.14+i*.24)+(k?H*.08:0);for(let j=0;j<4;j++)leaf(c,x+(R()-.5)*s,y+(R()-.5)*s,s*(.5+R()*.3),R()*TAU,'#6aa65a','#3f7a3a');peony(c,x+(R()-.5)*s*.3,y,s*(.78+R()*.16),P[(i+k)%3],R)}})}),
+ p8:TP('Bình hoa','Lobster','Mừng 20/10','#2a3a3a','#c2185b','#1f7a6a','','petalP','bot',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#f2fbf7','#e2f4ec','#d4ece2']);const o=AC(a),s=o.s,vy=a.y+a.h*.96,vh=s*.36;
+  for(let i=0;i<11;i++){const ang=-PI/2+(i-5)*.17,len=s*(.38+R()*.12),x=o.x+Math.cos(ang)*len,y=vy-vh+Math.sin(ang)*len;stem(c,o.x,vy-vh*.6,x,y,s*.01);
+   const k=i%3;k===0?rose(c,x,y,s*.05,R):k===1?daisy(c,x,y,s*.05,R()*TAU):lotusBud(c,x,y+s*.04,s*.06)}
+  vase(c,o.x,vy,s*.34,vh,['#c3e8f0','#7ac0d8','#3a8aa8'])}),
+ p9:TP('Bướm & hoa','Pacifico','Hạnh phúc\nngập tràn','#3a2a40','#d0457a','#8e2c8a','','petalW','frame',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#fdf6ff','#f6eaff','#ffeef4']);const B=[['#fff0b8','#ffb84a','#d0581a'],['#e8e0ff','#a98aff','#5a3ab0'],['#ffe0ec','#ff8fab','#c2185b'],['#d8f6ff','#5ac8f0','#1a7aa8']];
+  for(const[x,y,a0]of[[0,H,-PI/2],[W,H,PI]])for(let i=0;i<9;i++)sprig(c,x,y,a0+(i/8)*PI/2,u*(.22+R()*.16),'#c8a8e8',R);
+  let k=0;for(let i=0;i<300&&k<9;i++){const x=R()*W,y=R()*H,s=u*(.06+R()*.04);if(outBox(x,y,b,s)&&x>s&&x<W-s&&y>s&&y<H-s){butterfly(c,x,y,s,(R()-.5)*.8,B[k%4]);k++}}}),
+ p10:TP('Cẩm tú cầu','Charm','Dịu dàng\n20/10','#2a2a4a','#6a4ab5','#4a3a9a','','petalW','bot',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#f6f4ff','#e8eaff','#dfe4fb']);const o=AC(a),s=o.s;
+  const C1=['#b8c6ff','#8a9cff','#c8b0ff','#e0d6ff'],C2=['#ffc2e0','#f7a8d0','#e8b0ff','#ffe0f0'],C3=['#bfefff','#8ad8f0','#c8e8ff'];
+  for(let i=0;i<14;i++)leaf(c,o.x+(R()-.5)*s*.9,a.y+a.h*(.6+R()*.3),s*(.14+R()*.06),R()*TAU,'#6aa65a','#3f7a3a');
+  hydrangea(c,o.x-s*.25,a.y+a.h*.62,s*.24,C1,R);hydrangea(c,o.x+s*.25,a.y+a.h*.64,s*.23,C2,R);hydrangea(c,o.x,a.y+a.h*.48,s*.25,C3,R)}),
+ p11:TP('Nét vẽ','Playfair Display','Ngày Phụ nữ\nViệt Nam','#3a2a22','#b06a4a','#5a4030','','petalP','bot',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#fbf6ee','#f4ebdc','#efe2cc']);const o=AC(a),s=o.s;
+  dot(c,o.x+s*.12,a.y+a.h*.45,s*.24,'rgba(240,170,150,.35)');lineArt(c,o.x,a.y+a.h*.97,a.h*.85,'#5a4030',R)}),
+ p12:TP('Hộp hoa','Dancing Script','Món quà\nyêu thương','#4a2230','#c2185b','#a3124a','','petalP','bot',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#fff4f7','#ffe4ec','#fdd2de']);const o=AC(a),s=o.s;glow(c,o.x,o.y,s*.6,'rgba(255,255,255,.6)');flowerBox(c,o.x,a.y+a.h*.92,s*.6,R)}),
+ p13:TP('Đồng tulip','Lobster','Tươi thắm\n20/10','#3a2440','#c2185b','#8e2c8a','','petalP','bot',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#eef6ff','#fdf0f6','#ffe2ec']);const P=[['#ffc2d4','#ff6f9c','#b0154f'],['#fff1a8','#ffc531','#b57d00'],['#e2c8ff','#a970ff','#55259e'],['#ffb0a8','#ef3b3b','#8f0d0d'],['#ffffff','#ffe3ec','#d896b0']];
+  const n=land?7:9;for(let i=0;i<n;i++){const x=a.x+a.w*(i+.5)/n+(R()-.5)*a.w/n*.4;tulip(c,x,a.y+a.h*1.02,a.h*(.55+R()*.3),P[(i*3)%5],R)}}),
+ p14:TP('Lụa đỏ','Playfair Display','Chúc mừng\n20/10','#fff1dc','#f2c45a','#f6cf6a','rgba(50,0,0,.5)','sparkle','frame',(c,W,H,u,R,a,b,land)=>{
+  c.fillStyle=rad(c,W/2,H/2,u*.1,Math.max(W,H)*.75,['#b3121f','#80091a','#4a040c']);c.fillRect(0,0,W,H);
+  silk(c,W,b.y*.15,u*.03,b.y*.35,['rgba(255,214,120,.6)','rgba(242,196,90,.25)']);silk(c,W,b.y+b.h+(H-b.y-b.h)*.4,u*.03,(H-b.y-b.h)*.35,['rgba(242,196,90,.25)','rgba(255,214,120,.6)'],2);
+  const s=Math.min(b.y,H-b.y-b.h)*.42;lotus(c,W/2,b.y*.82,s*.7,['#fff4d6','#f6cf6a','#c8902a']);
+  c.strokeStyle='#e8b84f';c.lineWidth=u*.006;const m=u*.035;c.strokeRect(m,m,W-m*2,H-m*2)}),
+ p15:TP('Gửi mẹ','Great Vibes','Gửi mẹ yêu','#4a2028','#d0457a','#b0124f','','petalP','top',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#fff4ee','#ffe4dc','#ffd6d0']);const o=AC(a),s=o.s*.42,F=['#ff8fab','#ffb3c6','#ff5d7d','#ffd6e0','#ffffff'];
+  for(let i=0;i<220;i++){const t=R()*TAU,k=Math.sqrt(R()),hx=16*Math.pow(Math.sin(t),3),hy=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));const x=o.x+hx/17*s*k,y=o.y+hy/17*s*k-s*.05;i%3?dot(c,x,y,s*(.03+R()*.03),F[i%5]):daisy(c,x,y,s*.06,R()*TAU)}
+  for(let i=0;i<6;i++)rose(c,o.x+(R()-.5)*s*1.2,o.y+(R()-.5)*s*.8,s*.08,R)}),
+ p16:TP('Lan hồ điệp','Charm','Thanh lịch\n& kiêu sa','#3a2440','#9a3a8a','#7a2a7a','','petalW','sides',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#fbf6ff','#f2e8fb','#ece0f8']);const C=[['#ffffff','#f6e0ff','#c050b0'],['#fff0f8','#f7b8e0','#b0307a']];
+  for(const k of[0,1]){const x0=k?W*.97:W*.03,dir=k?-1:1,s=u*(land?.11:.1);c.strokeStyle='#5a7a3a';c.lineWidth=u*.005;c.beginPath();c.moveTo(x0,H*.98);c.quadraticCurveTo(x0+dir*W*.12,H*.5,x0+dir*W*(land?.08:.1),H*.06);c.stroke();
+   for(let i=0;i<6;i++){const t=.1+i*.15,x=x0+dir*W*(land?.08:.1)*(1-Math.pow(1-t,2))*1.1,y=H*.98-(H*.92)*t;orchid(c,x+dir*s*.3,y,s*(1-i*.06),(R()-.5)*.5,C[(i+k)%2])}
+   for(let i=0;i<3;i++)leaf(c,x0,H*.96,u*(.18+R()*.06),k?PI+.3+i*.3:-.3-i*.3,'#5a8a3a','#3a6a22')}}),
+ p17:TP('Sen đêm','Dancing Script','Toả sáng\nnhư hoa sen','#f0fff4','#ffc2d8','#ffd6e6','rgba(0,20,10,.5)','sparkle','top',(c,W,H,u,R,a,b,land)=>{
+  c.fillStyle=rad(c,W/2,H*.3,u*.1,Math.max(W,H)*.9,['#1f4a3a','#0f2e24','#061812']);c.fillRect(0,0,W,H);const o=AC(a),s=o.s;
+  glow(c,o.x,o.y+s*.1,s*.6,'rgba(255,190,210,.35)');pad(c,o.x-s*.25,o.y+s*.32,s*.22,.35);pad(c,o.x+s*.28,o.y+s*.34,s*.18,.35);
+  lotus(c,o.x,o.y+s*.3,s*.36,['#fff6fa','#ffb8d2','#e85a90']);for(let i=0;i<20;i++){c.globalAlpha=.6;dot(c,a.x+R()*a.w,a.y+R()*a.h,s*.006,'#fff3c4')}c.globalAlpha=1}),
+ p18:TP('Nước hoa','Pacifico','Xinh tươi\nmỗi ngày','#4a2230','#d0457a','#b0124f','','petalP','bot',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#fff6f8','#ffe8ee','#fcd8e2']);const o=AC(a),s=o.s,by=a.y+a.h*.9;glow(c,o.x,o.y,s*.6,'rgba(255,255,255,.6)');
+  roseCluster(c,o.x-s*.3,by-s*.14,s*.52,R,6);perfume(c,o.x+s*.05,by,s*.55);lipstick(c,o.x+s*.38,by,s*.42,.15)}),
+ p19:TP('Quạt hoa','Charm','Mừng ngày\nPhụ nữ Việt Nam','#4a1d27','#c2185b','#b0123a','','petalP','top',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#fff8f0','#ffeadc','#ffe0d0']);const o=AC(a),s=o.s;
+  fanP(c,o.x-s*.12,o.y+s*.34,s*.48,PI*1.08,PI*1.72,['#e8262f','#b3121f'],DAO,R);fanP(c,o.x+s*.14,o.y+s*.36,s*.42,PI*1.25,PI*1.9,['#ffd23f','#e0a000'],MAI,R)}),
+ p20:TP('Cẩm chướng','Lobster','Biết ơn\nngười phụ nữ','#4a2630','#d0463a','#b3164f','','petalP','bot',(c,W,H,u,R,a,b,land)=>{
+  bgV(c,W,H,['#fff8f4','#ffeae4','#ffdcd4']);const o=AC(a),s=o.s,C=[['#ffb3bf','#ff5d73','#b3203a'],['#fff4ec','#ffb8a0','#e0705a'],['#ffffff','#ffc2d4','#e86a92']];
+  const ty=a.y+a.h*.8;c.strokeStyle='#4f8a3e';c.lineWidth=s*.012;for(let i=-4;i<=4;i++){c.beginPath();c.moveTo(o.x+i*s*.01,a.y+a.h*.99);c.lineTo(o.x+i*s*.06,o.y-s*.05);c.stroke()}
+  for(let i=0;i<9;i++){const q=-PI/2+(i-4)*.34,d=i===4?0:s*(.2+(i%2)*.12),x=o.x+Math.cos(q)*d,y=o.y-s*.08+Math.sin(q)*d*.6+s*.06;carnation(c,x,y,s*.1,C[i%3],R)}
+  bowRibbon(c,o.x,ty,s*.14,'#fff','#e0a0b0')}),
+});
+OCC.w2010={name:'20/10',tpls:['p1','p2','p3','p4','p5','p6','p7','p8','p9','p10','p11','p12','p13','p14','p15','p16','p17','p18','p19','p20'],ai:'ngày Phụ nữ Việt Nam 20/10',
+ msgs:['Chúc bạn một ngày 20/10 thật rạng rỡ, luôn xinh đẹp, hạnh phúc và được yêu thương thật nhiều.',
+  'Cảm ơn vì đã luôn dịu dàng và mạnh mẽ. Chúc bạn mãi tươi tắn như những đoá hoa đẹp nhất.',
+  'Nhân ngày Phụ nữ Việt Nam, chúc mẹ, chị và những người phụ nữ thân yêu luôn khoẻ mạnh, an vui.',
+  'Mong bạn luôn tự tin, toả sáng và bình yên trên mọi con đường mình chọn. Chúc mừng 20/10!']};
 /* ---------- ngôn ngữ ---------- */
 const LANGS={vi:'Tiếng Việt',en:'English',zh:'中文',ja:'日本語',ko:'한국어',fr:'Français'};
 const L10N={
@@ -2274,6 +2623,8 @@ en:{html:'en',aiLang:'tiếng Anh (English)',greet:n=>'Dear '+n+',',file:'card',
   bday:{n:'Birthday',t:['Happy Birthday','Have a Sweet Birthday','Make a Wish','Another Year of You','Party Time!','Celebrate You'],m:['Happy birthday! Wishing you health, joy and all the wonderful things in your new year.','May your new year be bright, your dreams come true and your days full of love.','One more year of great memories. Wishing you happiness, peace and success.','So glad you were born! Have the sweetest birthday with lots of cake and gifts!']},
   val:{n:'Valentine',t:['Happy Valentine’s Day','Be Mine','Love You Always','With All My Heart','You & Me','Forever Yours'],m:['Thank you for making every day softer and brighter. Happy Valentine’s Day!','You are my favorite place to be. Wishing us a Valentine’s Day full of love.','Every moment with you is a gift. Happy Valentine’s Day, my love.','Here’s to more laughs, more adventures and more love together.']},
   w83:{n:'Women’s Day',t:['Happy Women’s Day','For an Amazing Woman','Bloom and Shine','You Inspire Us','Celebrating You'],m:['Wishing you beauty, joy and happiness, today and every day of the year.','Thank you for your kindness, strength and love. Happy Women’s Day!','May you always be loved, respected and free to chase your dreams.','To a wonderful woman: stay healthy, happy and always shining.']},
+  moon:{"n": "Mid-Autumn", "t": ["Happy Mid-Autumn Festival", "Under the Full Moon", "Mooncakes & Lanterns", "Together Under the Moon", "A Bright Full Moon"], "m": ["Wishing your family a warm Mid-Autumn Festival, a bright full moon and lots of joy together.", "May the full moon bring you peace, good fortune and happiness.", "May this moon season be as sweet as a mooncake and as bright as a lantern.", "Happy Mid-Autumn to the little ones: bright lanterns, sweet treats and lots of fun!"]},
+  w2010:{"n": "Vietnamese Women’s Day", "t": ["Happy Vietnamese Women’s Day", "For a Wonderful Woman", "Shine Like a Lotus", "With Love on 20/10", "Celebrating You"], "m": ["Wishing you a radiant 20/10, full of beauty, happiness and love.", "Thank you for your gentleness and strength. May you bloom like the loveliest flower.", "On Vietnamese Women’s Day, wishing mom, sisters and every dear woman health and joy.", "May you always feel confident, shine bright and find peace on every path. Happy 20/10!"]},
   tch:{n:'Teachers’ Day',t:['Happy Teachers’ Day','Thank You, Teacher','With Gratitude','You Light the Way','Thanks for Everything'],m:['Thank you for your patience, your care and the lessons that go far beyond books.','Wishing you good health and happiness, and may your passion for teaching never fade.','On Teachers’ Day, thank you for guiding us and believing in us.','You taught us to learn and to dream. We are truly grateful.']}}},
 zh:{html:'zh-CN',aiLang:'tiếng Trung giản thể (简体中文)',greet:n=>'亲爱的'+n+'：',file:'card',sample:{def:'奶奶',val:'亲爱的',tch:'王老师'},
  ui:{app:'贺卡工坊',intro:'选择节日和模板，写下祝福，然后把贺卡下载成图片发给家人和朋友。',lang:'语言',save:'下载贺卡 (PNG)',savesend:'保存 / 发送贺卡',copy:'复制祝福语',share:'分享贺卡',install:'安装应用',anim:'动态效果',ios:'安装到 iPhone：用 Safari 打开本页，点“分享”，再选“添加到主屏幕”。',
@@ -2289,6 +2640,8 @@ zh:{html:'zh-CN',aiLang:'tiếng Trung giản thể (简体中文)',greet:n=>'�
   bday:{n:'生日',t:['生日快乐','许个愿吧','甜蜜生日','愿你天天开心','新岁快乐'],m:['生日快乐！愿新的一岁健康快乐，一切美好。','祝你生日快乐，梦想成真，被爱包围。','又长大一岁，愿你平安喜乐，前程似锦。','谢谢你来到这个世界，生日快乐，蛋糕甜甜，礼物多多！']},
   val:{n:'情人节',t:['情人节快乐','我爱你','一生一世','你是我的唯一','爱你每一天'],m:['谢谢你让我的每一天都变得温柔。情人节快乐！','有你在的地方就是最好的地方。情人节快乐，亲爱的。','和你在一起的每一刻都是礼物。','愿我们有更多的欢笑、旅程和爱。']},
   w83:{n:'妇女节',t:['妇女节快乐','女神节快乐','美丽绽放','致最美的你','愿你永远闪耀'],m:['祝你美丽快乐，不止今天，而是每一天。','谢谢你的温柔、坚强和爱。三八妇女节快乐！','愿你被爱、被尊重，自信地追逐梦想。','致了不起的你：健康快乐，永远闪耀。']},
+  moon:{"n": "中秋节", "t": ["中秋快乐", "花好月圆", "月圆人团圆", "但愿人长久", "明月寄相思"], "m": ["祝全家中秋团圆，月圆人圆，幸福美满。", "愿圆圆的月亮带给你平安、好运和快乐。", "愿这个中秋像月饼一样甜蜜，像灯笼一样明亮。", "祝小朋友们中秋快乐，提灯笼，吃月饼，开开心心！"]},
+  w2010:{"n": "越南妇女节", "t": ["越南妇女节快乐", "致美丽的你", "如莲花般绽放", "10月20日 爱你", "为你喝彩"], "m": ["祝你10月20日光彩照人，美丽幸福，被爱包围。", "感谢你的温柔与坚强，愿你像最美的花一样绽放。", "越南妇女节，祝妈妈、姐妹和所有亲爱的女性健康快乐。", "愿你自信闪耀，在每条路上都平安顺遂。节日快乐！"]},
   tch:{n:'教师节',t:['教师节快乐','感谢恩师','师恩难忘','桃李满天下','谢谢老师'],m:['感谢老师的耐心与关怀，以及书本之外的人生课。','祝老师身体健康，工作顺利，桃李满天下。','教师节快乐，谢谢您一路引导和相信我们。','您教会我们学习与梦想，我们由衷感激。']}}},
 ja:{html:'ja',aiLang:'tiếng Nhật (日本語)',greet:n=>n+'へ',file:'card',sample:{def:'おばあちゃん',val:'大好きなあなた',tch:'先生'},
  ui:{app:'グリーティングカード工房',intro:'行事とデザインを選び、メッセージを書いて、画像としてダウンロードして家族や友だちに送りましょう。',lang:'言語',save:'カードをダウンロード (PNG)',savesend:'保存 / 送信',copy:'メッセージをコピー',share:'カードを共有',install:'アプリをインストール',anim:'アニメーション',ios:'iPhone にインストール：Safari でこのページを開き、共有ボタンから「ホーム画面に追加」を選びます。',
@@ -2304,6 +2657,8 @@ ja:{html:'ja',aiLang:'tiếng Nhật (日本語)',greet:n=>n+'へ',file:'card',s
   bday:{n:'誕生日',t:['お誕生日おめでとう','Happy Birthday','願いごとをどうぞ','素敵な一年を','パーティーしよう！'],m:['お誕生日おめでとう！ 新しい一年が健康と幸せでいっぱいになりますように。','夢が叶い、たくさんの愛に包まれる一年になりますように。','またひとつ素敵な思い出が増えますように。','生まれてきてくれてありがとう。ケーキもプレゼントもたっぷりの一日を！']},
   val:{n:'バレンタイン',t:['ハッピーバレンタイン','大好き','いつまでも一緒に','心をこめて','あなたと私'],m:['毎日をやさしく明るくしてくれてありがとう。ハッピーバレンタイン！','あなたのそばがいちばん好きな場所です。','一緒にいる時間すべてが宝物です。','これからも、たくさん笑って、たくさん旅をしよう。']},
   w83:{n:'国際女性デー',t:['国際女性デーおめでとう','輝くあなたへ','いつもありがとう','花のように','あなたを応援しています'],m:['今日も、そしてこれからも、美しく幸せな毎日でありますように。','やさしさと強さと愛をありがとう。','いつも愛され、尊重され、夢を追いかけられますように。','素敵なあなたへ。健康で、いつまでも輝いていてください。']},
+  moon:{"n": "中秋節", "t": ["中秋節おめでとう", "満月の夜に", "月見団子と灯籠", "満月に願いを", "明るい満月"], "m": ["ご家族みんなで温かい中秋節を。まんまるの月のように幸せが満ちますように。", "満月があなたに安らぎと幸運を運んでくれますように。", "この季節が月餅のように甘く、灯籠のように明るくなりますように。", "子どもたちへ、灯籠を持って楽しい中秋節を過ごしてね！"]},
+  w2010:{"n": "ベトナム女性の日", "t": ["ベトナム女性の日おめでとう", "素敵なあなたへ", "蓮のように輝いて", "10月20日に愛をこめて", "あなたに感謝"], "m": ["輝く10月20日を。いつまでも美しく、幸せで、愛に包まれますように。", "優しさと強さをありがとう。一番美しい花のように咲き続けてね。", "ベトナム女性の日に、母や姉妹、大切な女性たちの健康と幸せを願って。", "いつも自信を持って輝いて、どの道でも穏やかでありますように。"]},
   tch:{n:'教師の日',t:['先生、ありがとう','感謝をこめて','恩師へ','いつもありがとうございます','教師の日おめでとう'],m:['根気強く見守ってくださり、本の外の大切なことも教えてくださってありがとうございます。','先生がいつまでも健康で、教える喜びを持ち続けられますように。','導いてくださり、信じてくださってありがとうございます。','学ぶことと夢見ることを教えてくれた先生に、心から感謝しています。']}}},
 ko:{html:'ko',aiLang:'tiếng Hàn (한국어)',greet:n=>n+'께,',file:'card',sample:{def:'할머니',val:'사랑하는 당신',tch:'선생님'},
  ui:{app:'축하 카드 공방',intro:'기념일과 디자인을 고르고 메시지를 쓴 뒤 이미지로 저장해 가족과 친구에게 보내세요.',lang:'언어',save:'카드 다운로드 (PNG)',savesend:'저장 / 보내기',copy:'메시지 복사',share:'카드 공유',install:'앱 설치',anim:'애니메이션 효과',ios:'iPhone에 설치: Safari로 이 페이지를 열고 공유 버튼 → “홈 화면에 추가”를 누르세요.',
@@ -2319,6 +2674,8 @@ ko:{html:'ko',aiLang:'tiếng Hàn (한국어)',greet:n=>n+'께,',file:'card',sa
   bday:{n:'생일',t:['생일 축하해요','소원을 빌어요','달콤한 생일','행복한 하루','파티 타임!'],m:['생일 축하해요! 새로운 한 해가 건강과 기쁨으로 가득하길.','꿈이 이루어지고 사랑으로 가득한 한 해 되길 바라요.','멋진 추억이 하나 더 늘었네요. 늘 행복하세요.','태어나 줘서 고마워요. 케이크도 선물도 가득한 하루 보내요!']},
   val:{n:'발렌타인데이',t:['해피 발렌타인','사랑해요','영원히 함께','진심을 담아','너와 나'],m:['매일을 다정하고 환하게 만들어 줘서 고마워요. 해피 발렌타인!','당신 곁이 내가 가장 좋아하는 곳이에요.','함께하는 모든 순간이 선물이에요.','앞으로도 더 많이 웃고, 더 많이 사랑해요.']},
   w83:{n:'세계 여성의 날',t:['여성의 날을 축하해요','빛나는 당신에게','꽃처럼 피어나길','늘 고마워요','당신을 응원해요'],m:['오늘도, 그리고 매일매일 아름답고 행복하길 바랍니다.','다정함과 강인함과 사랑에 감사해요.','늘 사랑받고 존중받으며 꿈을 향해 나아가길.','멋진 당신에게, 건강하고 언제나 빛나길.']},
+  moon:{"n": "중추절", "t": ["즐거운 중추절", "보름달 아래서", "월병과 등불", "보름달처럼 둥글게", "밝은 보름달"], "m": ["가족 모두 따뜻한 중추절 보내세요. 둥근 보름달처럼 행복이 가득하길 바랍니다.", "보름달이 평안과 행운, 기쁨을 가져다주길 바랍니다.", "이번 명절이 월병처럼 달콤하고 등불처럼 환하길 바라요.", "아이들아, 등불 들고 즐거운 중추절 보내렴!"]},
+  w2010:{"n": "베트남 여성의 날", "t": ["베트남 여성의 날 축하해요", "멋진 당신에게", "연꽃처럼 빛나길", "10월 20일, 사랑을 담아", "당신을 응원해요"], "m": ["빛나는 10월 20일 보내세요. 언제나 아름답고 행복하고 사랑받길 바라요.", "다정함과 강인함에 감사해요. 가장 예쁜 꽃처럼 피어나길.", "베트남 여성의 날, 엄마와 언니, 소중한 모든 여성의 건강과 행복을 빕니다.", "늘 자신감 있게 빛나고 어떤 길에서도 평안하길 바라요."]},
   tch:{n:'스승의 날',t:['스승의 날 축하드려요','선생님 감사합니다','은혜에 감사드립니다','늘 고맙습니다','존경과 감사를 담아'],m:['인내심과 따뜻한 관심, 그리고 책 밖의 가르침에 감사드립니다.','선생님 늘 건강하시고 가르치는 기쁨이 계속되길 바랍니다.','저희를 이끌어 주시고 믿어 주셔서 감사합니다.','배우는 법과 꿈꾸는 법을 가르쳐 주셔서 진심으로 감사합니다.']}}},
 fr:{html:'fr',aiLang:'tiếng Pháp (Français)',greet:n=>'Pour '+n+',',file:'carte',sample:{def:'Mamie',val:'Mon amour',tch:'Madame Hanh'},
  ui:{app:'Atelier de cartes de vœux',intro:'Choisissez une occasion et un modèle, écrivez vos vœux, puis téléchargez la carte en image pour l’envoyer à vos proches.',lang:'Langue',save:'Télécharger la carte (PNG)',savesend:'Enregistrer / envoyer',copy:'Copier le message',share:'Partager la carte',install:'Installer l’appli',anim:'Effets animés',ios:'Installer sur iPhone : ouvrez cette page dans Safari, touchez Partager puis « Sur l’écran d’accueil ».',
@@ -2334,6 +2691,8 @@ fr:{html:'fr',aiLang:'tiếng Pháp (Français)',greet:n=>'Pour '+n+',',file:'ca
   bday:{n:'Anniversaire',t:['Joyeux anniversaire','Fais un vœu','Un anniversaire tout doux','C’est la fête !','Une année de plus'],m:['Joyeux anniversaire ! Santé, joie et plein de belles choses pour cette nouvelle année.','Que tes rêves se réalisent et que tes jours soient pleins d’amour.','Encore une année de beaux souvenirs. Je te souhaite bonheur et réussite.','Merci d’exister ! Plein de gâteau et de cadeaux pour ton anniversaire !']},
   val:{n:'Saint-Valentin',t:['Joyeuse Saint-Valentin','Je t’aime','Pour toujours','De tout mon cœur','Toi et moi'],m:['Merci de rendre chaque jour plus doux et plus lumineux. Joyeuse Saint-Valentin !','Près de toi, c’est mon endroit préféré.','Chaque instant avec toi est un cadeau.','À encore plus de rires, de voyages et d’amour ensemble.']},
   w83:{n:'Journée de la femme',t:['Bonne journée de la femme','Pour une femme formidable','Rayonne','Merci pour tout','Fleuris et brille'],m:['Je te souhaite beauté, joie et bonheur, aujourd’hui et tous les jours.','Merci pour ta douceur, ta force et ton amour.','Sois toujours aimée, respectée et libre de suivre tes rêves.','À une femme merveilleuse : santé, bonheur et rayonnement.']},
+  moon:{"n": "Mi-automne", "t": ["Joyeuse fête de la Mi-automne", "Sous la pleine lune", "Gâteaux de lune et lanternes", "Réunis sous la lune", "Belle pleine lune"], "m": ["Je souhaite à toute la famille une douce fête de la Mi-automne, réunie sous une lune radieuse.", "Que la pleine lune vous apporte paix, chance et bonheur.", "Que cette fête soit douce comme un gâteau de lune et lumineuse comme une lanterne.", "Joyeuse Mi-automne aux enfants : belles lanternes, gourmandises et plein de rires !"]},
+  w2010:{"n": "Fête des femmes vietnamiennes", "t": ["Bonne fête des femmes vietnamiennes", "Pour une femme formidable", "Rayonne comme le lotus", "Avec amour, le 20/10", "À toi"], "m": ["Je te souhaite un 20 octobre radieux, plein de beauté, de bonheur et d’amour.", "Merci pour ta douceur et ta force. Puisses-tu fleurir comme la plus belle des fleurs.", "En ce jour des femmes vietnamiennes, santé et joie à maman, à mes sœurs et à toutes les femmes chères.", "Reste confiante, rayonnante et sereine sur chaque chemin. Bonne fête du 20/10 !"]},
   tch:{n:'Fête des enseignants',t:['Merci, cher professeur','Avec gratitude','Bonne fête des enseignants','Vous nous guidez','Merci pour tout'],m:['Merci pour votre patience, votre attention et les leçons qui vont bien au-delà des livres.','Je vous souhaite santé et bonheur, et que la passion d’enseigner ne vous quitte jamais.','Merci de nous avoir guidés et d’avoir cru en nous.','Vous nous avez appris à apprendre et à rêver. Merci du fond du cœur.']}}}
 };
 const VISAMPLE={def:'Bà nội',val:'Người thương',tch:'Cô Hạnh'};
@@ -2420,7 +2779,7 @@ let rq=0;function soon(){if(!rq)rq=requestAnimationFrame(()=>{rq=0;render()})}
 let fx=[],sparks=[],nextBurst=0,raf=0,last=0;
 function fxInit(){
  const W=cv.width,H=cv.height,u=Math.min(W,H),R=Math.random,k=T[S.tpl].fx;fx=[];sparks=[];
- const n={snow:110,snowB:90,petalY:28,petalP:30,petalW:30,confetti:70,party:70,hearts:26,sparkle:45,fireworks:0}[k]*(W*H)/(1080*1350);
+ const n={snow:110,snowB:90,petalY:28,petalP:30,petalW:30,confetti:70,party:70,hearts:26,sparkle:45,lanterns:22,fireworks:0}[k]*(W*H)/(1080*1350);
  for(let i=0;i<n;i++)fx.push({x:R()*W,y:R()*H,r:u*(k.startsWith('snow')?.003+R()*.006:k==='sparkle'?.008+R()*.012:.011+R()*.008),vy:u*(k.startsWith('snow')?.035+R()*.07:.04+R()*.05),vx:u*(k.startsWith('petal')?.02+R()*.03:0),ph:R()*TAU,sp:.6+R()*1.6,rot:R()*TAU,vr:(R()-.5)*3,col:(k==='hearts'?['#ffb3c6','#ffffff','#ff8fab','#ffd6e0','#ff4d6d']:k==='party'?['#ff5d73','#ffc531','#36c2b4','#5b7cfa','#ff8fd0']:['#f4cf75','#ffe9a8','#ffffff','#ff8fb8','#d9a441'])[i%5]});
 }
 function fxDraw(dt,ts){
@@ -2434,6 +2793,7 @@ function fxDraw(dt,ts){
   ctx.restore();return}
  for(const p of fx){
   if(k==='sparkle'){ctx.globalAlpha=Math.max(0,Math.sin(t*p.sp+p.ph));star(ctx,p.x,p.y,p.r,'#ffe9a8',4,.25);continue}
+  if(k==='lanterns'){p.y-=p.vy*dt*.5;p.x+=Math.sin(t*p.sp+p.ph)*u*.015*dt;if(p.y<-u*.05){p.y=H+u*.05;p.x=Math.random()*W}ctx.globalAlpha=.65+.3*Math.sin(t*p.sp*3+p.ph);glow(ctx,p.x,p.y,p.r*3.2,'rgba(255,170,70,.45)');ctx.beginPath();ctx.ellipse(p.x,p.y,p.r*.75,p.r,0,0,TAU);ctx.fillStyle='#ffb347';ctx.fill();continue}
   if(k==='hearts'){p.y-=p.vy*dt;p.x+=Math.sin(t*p.sp+p.ph)*u*.03*dt;if(p.y<-u*.05){p.y=H+u*.05;p.x=Math.random()*W}ctx.globalAlpha=.85;heart(ctx,p.x,p.y,p.r*2.4,p.col);continue}
  p.y+=p.vy*dt;p.x+=(p.vx+Math.sin(t*p.sp+p.ph)*u*.02)*dt;p.rot+=p.vr*dt;
   if(p.y>H+20){p.y=-20;p.x=Math.random()*W}if(p.x>W+20)p.x=-20;

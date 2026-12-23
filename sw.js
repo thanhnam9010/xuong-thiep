@@ -1,6 +1,6 @@
 // Service worker của Xưởng thiệp: cho app chạy không cần mạng.
 // Khi sửa index.html hay thêm file, tăng số phiên bản để điện thoại tải bản mới.
-const VERSION = 'thiep-v6';
+const VERSION = 'thiep-v7';
 const FONT_CACHE = 'thiep-fonts-v1';
 const CORE = [
   './',

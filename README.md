@@ -1,6 +1,6 @@
 # Xưởng thiệp chúc mừng
 
-Ứng dụng tạo thiệp Giáng sinh, Năm mới, Tết, Sinh nhật, Valentine, 8/3, 20/11: chọn mẫu, viết lời chúc, thêm ảnh và tải thiệp về dạng PNG.
+Ứng dụng tạo thiệp Giáng sinh, Năm mới, Tết, Sinh nhật, Valentine, 8/3, Trung thu, 20/10, 20/11 (mỗi dịp 20 mẫu): chọn mẫu, viết lời chúc, thêm ảnh và tải thiệp về dạng PNG.
 
 Toàn bộ ứng dụng nằm trong `index.html`. Có bốn cách dùng:
 
