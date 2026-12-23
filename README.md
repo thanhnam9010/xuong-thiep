@@ -97,3 +97,17 @@ Lệnh này cập nhật cả GitHub Pages lẫn server riêng https://thiep.con
 
 Sau 1–2 phút, mọi app sẽ có bản mới ở lần mở kế tiếp. Chỉ cần build lại APK/IPA khi đổi phần
 native (tên app, icon, quyền truy cập, thêm plugin) hoặc muốn cập nhật bản dự phòng offline.
+
+## Đếm lượt truy cập và lượt tải
+
+Cuối trang hiện tổng lượt truy cập và lượt tải thiệp. Backend nằm trong `server/` (Node.js + PostgreSQL),
+chạy tại https://thiep.congnghedt.com/api/, phục vụ cả bản GitHub Pages và app.
+
+- Mở lại trang trong vòng 30 phút vẫn tính là một lượt truy cập.
+- Lượt tải tăng khi bấm **Tải thiệp** (trong app là **Lưu / gửi thiệp**).
+- Bảng `luot` chỉ lưu số lượt theo ngày, không lưu IP, tên hay nội dung thiệp.
+- Mất mạng hoặc backend lỗi thì phần số đếm tự ẩn, web vẫn dùng bình thường.
+
+Trên server: mã ở `/opt/thiep-api`, dịch vụ `thiep-api` (systemd), database `thiep`.
+`npm run deploy` chỉ cập nhật web. Khi sửa `server/` phải chép lên `/opt/thiep-api`, chạy
+`npm ci --omit=dev` rồi `systemctl restart thiep-api`. Chạy thử: `cd server && npm install && npm test`.

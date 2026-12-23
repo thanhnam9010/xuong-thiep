@@ -1,0 +1,18 @@
+{
+  "name": "thiep-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Backend đếm lượt truy cập và lượt tải của Xưởng thiệp (Node.js + PostgreSQL)",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
+}

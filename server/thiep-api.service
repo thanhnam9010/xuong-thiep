@@ -1,0 +1,21 @@
+[Unit]
+Description=Xuong thiep API (dem luot truy cap, luot tai)
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+User=thiep
+WorkingDirectory=/opt/thiep-api
+# Vào PostgreSQL qua socket nội bộ bằng chính user hệ thống "thiep" (peer), không cần mật khẩu
+Environment=NODE_ENV=production PORT=4310 PGHOST=/var/run/postgresql PGDATABASE=thiep PGUSER=thiep
+ExecStart=/usr/bin/node --max-old-space-size=64 index.js
+Restart=always
+RestartSec=5
+MemoryMax=160M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

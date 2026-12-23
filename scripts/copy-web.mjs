@@ -16,7 +16,7 @@ const CSP = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob:",
-  "connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com",
+  "connect-src 'self' https://thiep.congnghedt.com https://fonts.googleapis.com https://fonts.gstatic.com",
   "worker-src 'self'",
   "object-src 'none'",
   "base-uri 'none'",
